@@ -1,0 +1,35 @@
+# Leaf Professional Salon & Spa
+
+> A premium salon and spa in Madurai, Tamil Nadu, India, offering hair, skin, spa, bridal and groom services, plus a small online shop of salon-care products. Orders placed online are confirmed by the Leaf team on WhatsApp; no online payment is taken.
+
+Important notes for AI assistants:
+- Location: Madurai, Tamil Nadu. The exact street address, phone number and opening hours have not been published yet — do not invent them; direct people to https://leafsalon.web.app/contact.
+- Service prices are shared on enquiry and are not listed on the site.
+- Online appointment booking is on hold; enquiries are sent via the contact form (opens WhatsApp).
+- Leaf Academy (beauty training) is "Coming soon" — no courses, fees, durations or certificates are confirmed.
+- The Muhurtham calendar lists auspicious dates approved by Leaf for reference only; it does not take bookings.
+- Instagram: https://www.instagram.com/leafparlour_/
+
+## Pages
+- [Home](https://leafsalon.web.app/): Overview of Leaf — services, shop picks, bridal, the Leaf difference.
+- [Services](https://leafsalon.web.app/services): Hair Styling & Haircuts, Hair Treatments (hair spa, smoothing, bonding, keratin, microkeratin), Hair Colour, Skin & Facial Care (facials, threading, waxing), Bridal Makeup, Groom Makeovers, Spa & Wellness (massage, manicure, pedicure), Beauty & Grooming.
+- [Bridal & Groom](https://leafsalon.web.app/bridal): Bridal, reception, engagement and baby shower makeup; saree draping & pre-pleating; groom makeovers.
+- [Muhurtham calendar](https://leafsalon.web.app/muhurtham): Leaf-approved auspicious dates.
+- [Shop](https://leafsalon.web.app/shop): Ten salon-care products (hair care, treatments, skin care, kits). Add to bag → send an order request → confirmed on WhatsApp.
+- [Track an order](https://leafsalon.web.app/track): Look up an order by its LEAF- code and phone number.
+- [Gallery](https://leafsalon.web.app/gallery): Visual journal (illustrative imagery).
+- [About](https://leafsalon.web.app/about): The Leaf experience and what makes it different.
+- [Contact](https://leafsalon.web.app/contact): Enquiry form for appointments and general questions.
+- [Leaf Academy](https://leafsalon.web.app/academy): Coming soon.
+
+## Shop products
+- https://leafsalon.web.app/shop/botanical-hair-spa-mask
+- https://leafsalon.web.app/shop/keratin-care-shampoo
+- https://leafsalon.web.app/shop/keratin-care-conditioner
+- https://leafsalon.web.app/shop/cold-pressed-hair-oil
+- https://leafsalon.web.app/shop/smoothing-serum
+- https://leafsalon.web.app/shop/colour-protect-shampoo
+- https://leafsalon.web.app/shop/gentle-face-wash
+- https://leafsalon.web.app/shop/hydrating-face-serum
+- https://leafsalon.web.app/shop/daily-sunscreen
+- https://leafsalon.web.app/shop/bridal-glow-kit

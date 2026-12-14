@@ -1,0 +1,70 @@
+rules_version = '2';
+
+// Roles live in the auth token's custom claim `role` (set only by the
+// setUserRole Cloud Function or functions/scripts/bootstrap.mjs).
+// Order status changes, stock, tracking and role changes go through
+// Cloud Functions; clients can never update an order directly.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function role() { return signedIn() ? request.auth.token.get('role', 'user') : null; }
+    function isOwner() { return role() == 'owner'; }
+    function isManager() { return role() in ['owner', 'admin']; }
+    function isStaff() { return role() in ['owner', 'admin', 'packer']; }
+
+    // ── catalogue ──
+    match /products/{id} {
+      allow read: if resource.data.active == true || isManager();
+      allow create: if isOwner();
+      allow update: if isManager();
+      allow delete: if isOwner();
+    }
+
+    // ── orders ──
+    match /orders/{id} {
+      allow read: if signedIn() && (
+        resource.data.uid == request.auth.uid
+        || isManager()
+        || (role() == 'packer' && resource.data.status in ['confirmed', 'packing', 'packed', 'dispatched'])
+      );
+
+      // Customers create an order *request*; onOrderCreated re-prices it server-side.
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'requested'
+        && request.resource.data.code is string
+        && request.resource.data.code.matches('LEAF-[A-Z0-9]{4,12}')
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.items.size() <= 20
+        && request.resource.data.customer.phone is string
+        && request.resource.data.keys().hasOnly(['code', 'uid', 'customer', 'items', 'subtotal', 'count', 'status', 'history', 'createdAt', 'updatedAt']);
+
+      allow update, delete: if false; // setOrderStatus Cloud Function only
+    }
+
+    // ── people ──
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isManager());
+      // Self sign-up may only ever create a customer.
+      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.role == 'user';
+      // Profile edits can't touch the role (or anything but these fields).
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'phone']);
+      allow delete: if false;
+    }
+
+    // ── muhurtham calendar (display only; dates supplied by Leaf) ──
+    match /muhurtham/{id} {
+      allow read: if resource.data.published == true || isManager();
+      allow write: if isManager();
+    }
+
+    // ── store settings (Leaf WhatsApp number, notice banner) ──
+    match /settings/{doc} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+  }
+}
