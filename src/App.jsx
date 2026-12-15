@@ -68,7 +68,7 @@ export default function App() {
                 <Route path="about" element={<About />} />
                 <Route path="contact" element={<Contact />} />
                 <Route path="login" element={<Login />} />
-                <Route path="login/:role" element={<Login />} />
+                <Route path="login/*" element={<Navigate to="/login" replace />} />
                 <Route path="account" element={<RequireAuth><Account /></RequireAuth>} />
                 <Route path="dashboard/*" element={<RequireAuth roles={STAFF_ROLES}><Dashboard /></RequireAuth>} />
                 <Route path="*" element={<NotFound />} />

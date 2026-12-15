@@ -44,7 +44,7 @@ export default function Footer({ cta = true }) {
         <div className="container site-footer__legal">
           <span>© {new Date().getFullYear()} {brand.name}</span>
           <span className="site-footer__staff">
-            <Link to="/login">Account &amp; staff sign in</Link>
+            <Link to="/login">Sign in</Link>
           </span>
         </div>
       </footer>

@@ -56,16 +56,30 @@ export const firebaseBackend = {
         const d = snap.data() || {}
         const token = await u.getIdTokenResult()
         if (d.role && token.claims.role !== d.role) await u.getIdToken(true) // pick up new claim
-        cb({ uid: u.uid, email: u.email, name: d.name || u.displayName || '', phone: d.phone || '', role: d.role || 'user' })
-      }, () => cb({ uid: u.uid, email: u.email, name: u.displayName || '', phone: '', role: 'user' }))
+        const role = d.role || token.claims.role || 'user'
+        cb({ uid: u.uid, email: u.email, name: d.name || u.displayName || '', phone: d.phone || '', role })
+      }, async () => {
+        const token = await u.getIdTokenResult().catch(() => null)
+        cb({ uid: u.uid, email: u.email, name: u.displayName || '', phone: '', role: token?.claims?.role || 'user' })
+      })
     })
     return () => (unsubDoc(), unsubAuth())
   },
   async signIn(email, password) {
     try {
       await signInWithEmailAndPassword(auth, email.trim(), password)
-      const snap = await getDoc(doc(db, 'users', auth.currentUser.uid))
-      return { uid: auth.currentUser.uid, email: auth.currentUser.email, ...(snap.data() || { role: 'user' }) }
+      const [snap, token] = await Promise.all([
+        getDoc(doc(db, 'users', auth.currentUser.uid)).catch(() => null),
+        auth.currentUser.getIdTokenResult().catch(() => null),
+      ])
+      const d = snap?.data() || {}
+      return {
+        uid: auth.currentUser.uid,
+        email: auth.currentUser.email,
+        name: d.name || auth.currentUser.displayName || '',
+        phone: d.phone || '',
+        role: d.role || token?.claims?.role || 'user',
+      }
     } catch (e) {
       throw friendly(e)
     }

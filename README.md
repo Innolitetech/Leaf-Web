@@ -56,8 +56,7 @@ Firestore rules and Cloud Functions enforce them; the UI only hides what a role 
 - **Packer**: assigned by an Owner or Admin. Sees only confirmed → dispatched orders.
 - **Customer**: signs up on the site. Can place order requests, track them, and cancel before confirmation.
 
-Each portal (`/login/owner`, `/login/admin`, `/login/packer`, `/login/user`) only accepts
-accounts that hold that role.
+Everyone signs in through the single `/login` page and is routed automatically to `/dashboard` (Owner, Admin, Packer) or `/account` (Customer) based on their assigned role.
 
 ## Order flow
 
@@ -110,7 +109,7 @@ Staff are recognised by the phone number on their Leaf profile.
    gcloud auth application-default login
    OWNER_EMAIL=owner@example.com PROJECT_ID=<project-id> npm run bootstrap
    ```
-   Sign out and back in at `/login/owner`. Then set Leaf's WhatsApp number in
+   Sign out and back in at `/login`. Then set Leaf's WhatsApp number in
    Dashboard → Settings, add a phone number to each staff profile, and invite Admins and
    Packers from Dashboard → Team. Each must create a customer account first.
 

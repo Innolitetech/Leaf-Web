@@ -50,7 +50,7 @@ export default function Cart() {
                 <button
                   type="button"
                   className="btn btn--gold btn--block btn--lg"
-                  onClick={() => nav(user ? '/checkout' : '/login/user', { state: { from: '/checkout' } })}
+                  onClick={() => nav(user ? '/checkout' : '/login', { state: { from: '/checkout' } })}
                 >
                   {user ? 'Continue to order request' : 'Sign in to order'}
                 </button>
