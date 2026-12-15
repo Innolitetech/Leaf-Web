@@ -34,7 +34,7 @@
   --ease-spring: cubic-bezier(0.22, 1.15, 0.36, 1);
   --radius: 18px;
   --radius-lg: 24px;
-  --header-h: 88px;
+  --header-h: 78px;
   --gutter: clamp(18px, 4vw, 56px);
   --max: 1320px;
   color-scheme: light;

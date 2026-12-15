@@ -35,7 +35,7 @@
 - `font-body`: `'DM Sans', system-ui, sans-serif`
 
 ## Components
-- `src/layout/Header.jsx` — Floating pill navigation with sliding active/hover indicator and responsive mobile slide-over panel
+- `src/layout/Header.jsx` — Unified floating dock navbar that lifts on scroll (React Bits Pro Navbar 12 pattern) with sliding rounded-rectangle active indicator, dark glass dropdowns, and in-place expanding mobile menu card
 - `src/layout/Footer.jsx` — Editorial pre-footer invitation + structured 4-column footer
 - `src/layout/CtaRing.jsx` — Clean botanical closing invitation section (replaced SaaS glowing watch-dial)
 - `src/components/ui.jsx` — `useSeo`, `SectionLabel`, `ProductMedia`, `StatusPill`, `TextLink`, `Field`, `Spinner`
