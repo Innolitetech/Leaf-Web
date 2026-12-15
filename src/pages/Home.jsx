@@ -66,10 +66,10 @@ function Hero() {
           </div>
         </div>
         <p className="hero__side hero__side--left" aria-hidden="true">Madurai, Tamil Nadu</p>
-        <a className="hero__side hero__side--right hero__scroll" href="#about">
+        <Link className="hero__side hero__side--right hero__scroll" to="/#about">
           <span>Scroll</span>
           <i aria-hidden="true" />
-        </a>
+        </Link>
       </div>
     </section>
   )

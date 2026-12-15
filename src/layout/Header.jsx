@@ -30,7 +30,7 @@ const isNavMatch = (item, pathname) => {
  * tailored to Leaf's dark botanical forest, antique gold and ivory palette.
  */
 export default function Header() {
-  const { pathname } = useLocation()
+  const { pathname, hash, key } = useLocation()
   const { user } = useAuth()
   const { count, pulse } = useCart()
   const [open, setOpen] = useState(null)
@@ -44,13 +44,13 @@ export default function Header() {
   const bagRef = useRef(null)
   useScrollLock(mobile)
 
-  // Close menus on route change
+  // Close menus on route or hash navigation
   useEffect(() => {
     setOpen(null)
     setHover(null)
     setMobile(false)
     setMobileSub(null)
-  }, [pathname])
+  }, [pathname, hash, key])
 
   // Lift on scroll (always accessible, never hides away)
   useEffect(() => {
