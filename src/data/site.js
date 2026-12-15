@@ -70,12 +70,12 @@ export const nav = [
   {
     label: 'Shop',
     to: '/shop',
-    match: ['/shop', '/cart', '/checkout', '/track', '/account', '/order'],
+    match: ['/shop', '/cart', '/checkout', '/track', '/user', '/account', '/order'],
     children: [
       { label: 'All products', to: '/shop' },
       { label: 'Your bag', to: '/cart' },
       { label: 'Track an order', to: '/track' },
-      { label: 'My orders', to: '/account' },
+      { label: 'My orders', to: '/user' },
     ],
   },
   { label: 'Gallery', to: '/gallery' },

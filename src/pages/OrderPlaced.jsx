@@ -36,6 +36,19 @@ export default function OrderPlaced() {
               <StatusPill status={order.status} />
               <span>{statusInfo[order.status]?.hint}</span>
             </div>
+            {order.tracking && (order.tracking.courier || order.tracking.trackingId || order.tracking.trackingUrl) && (
+              <div className="tracking-card">
+                <div>
+                  <small>Shipment tracking</small>
+                  <strong>{[order.tracking.courier, order.tracking.trackingId].filter(Boolean).join(' · ') || 'Tracking link ready'}</strong>
+                </div>
+                {order.tracking.trackingUrl && (
+                  <a className="btn btn--outline btn--sm" href={order.tracking.trackingUrl} target="_blank" rel="noreferrer">
+                    Open courier tracking ↗
+                  </a>
+                )}
+              </div>
+            )}
             <OrderTimeline status={order.status} history={order.history} />
             <ul className="placed__items">
               {order.items.map((i) => (
@@ -57,7 +70,7 @@ export default function OrderPlaced() {
             </div>
           </div>
           <div className="btn-row">
-            <Link className="btn btn--emerald" to="/account">View my orders</Link>
+            <Link className="btn btn--emerald" to="/user">View my orders</Link>
             <Link className="btn btn--outline" to="/shop">Continue shopping</Link>
           </div>
         </div>

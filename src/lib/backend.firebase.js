@@ -164,7 +164,7 @@ export const firebaseBackend = {
     })
     return () => (unsub(), stop())
   },
-  updateOrderStatus: (id, status, note = '') => call('setOrderStatus')({ id, status, note }),
+  updateOrderStatus: (id, status, note = '', tracking = null) => call('setOrderStatus')({ id, status, note, tracking }),
   trackOrder: (code, phone) => call('trackOrder')({ code, phone }),
 
   // ── muhurtham calendar ──

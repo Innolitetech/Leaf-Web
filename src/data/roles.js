@@ -6,6 +6,21 @@
 export const ROLES = ['owner', 'admin', 'packer', 'user']
 export const STAFF_ROLES = ['owner', 'admin', 'packer']
 
+/** Dedicated portal base path for each role after unified /login. */
+export function portalPath(role) {
+  if (role === 'owner') return '/owner'
+  if (role === 'admin') return '/admin'
+  if (role === 'packer') return '/packer'
+  return '/user'
+}
+
+export function portalLabel(role) {
+  if (role === 'owner') return 'Owner portal'
+  if (role === 'admin') return 'Admin portal'
+  if (role === 'packer') return 'Packing station'
+  return 'User portal'
+}
+
 export const roleInfo = {
   owner: {
     label: 'Owner',

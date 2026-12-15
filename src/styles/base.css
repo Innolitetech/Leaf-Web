@@ -35,6 +35,7 @@
   --radius: 18px;
   --radius-lg: 24px;
   --header-h: 78px;
+  --announce-h: 0px;
   --gutter: clamp(18px, 4vw, 56px);
   --max: 1320px;
   color-scheme: light;
@@ -165,7 +166,7 @@ dd {
   padding-top: 24px;
 }
 .section--first {
-  padding-top: calc(var(--header-h) + env(safe-area-inset-top) + clamp(36px, 6vw, 84px));
+  padding-top: calc(var(--announce-h, 0px) + var(--header-h) + env(safe-area-inset-top) + clamp(36px, 6vw, 84px));
 }
 .section--ivory {
   background: var(--ivory);
@@ -593,16 +594,6 @@ dd {
     opacity: 0;
     transform: translateY(12px) scale(0.96);
   }
-}
-.store-notice {
-  position: relative;
-  z-index: 70;
-  background: var(--gold);
-  color: var(--forest);
-  text-align: center;
-  font-size: 0.84rem;
-  font-weight: 600;
-  padding: 8px 16px;
 }
 
 @media (max-width: 560px) {

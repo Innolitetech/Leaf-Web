@@ -101,20 +101,21 @@ export const onOrderCreated = onDocumentCreated(
 // ─────────────────────────────────────────────────────────────
 // Status changes (dashboard, customer cancel, WhatsApp replies)
 // ─────────────────────────────────────────────────────────────
-async function applyStatus({ orderId, status, note = '', actor }) {
+async function applyStatus({ orderId, status, note = '', tracking = null, actor }) {
   const ref = db.doc(`orders/${orderId}`)
   const result = await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref)
     if (!snap.exists) throw new HttpsError('not-found', 'Order not found.')
     const o = snap.data()
     if (actor.role === 'user' && o.uid !== actor.uid) throw new HttpsError('permission-denied', 'Not your order.')
-    if (!nextStatuses(actor.role, o.status).includes(status)) {
+    const trackingOnly = Boolean(tracking) && status === o.status && STAFF.includes(actor.role)
+    if (!trackingOnly && !nextStatuses(actor.role, o.status).includes(status)) {
       throw new HttpsError('failed-precondition', `A ${actor.role} can’t move an order from ${o.status} to ${status}.`)
     }
 
     // Stock: reserved when the order leaves "requested", released if it is later cancelled.
-    const reserve = status !== 'cancelled' && !o.stockReserved
-    const release = status === 'cancelled' && o.stockReserved
+    const reserve = !trackingOnly && status !== 'cancelled' && !o.stockReserved
+    const release = !trackingOnly && status === 'cancelled' && o.stockReserved
     let stockReserved = o.stockReserved || false
     if (reserve || release) {
       const refs = o.items.map((i) => db.doc(`products/${i.id}`))
@@ -129,12 +130,19 @@ async function applyStatus({ orderId, status, note = '', actor }) {
       stockReserved = reserve
     }
 
-    tx.update(ref, {
+    const patch = {
       status,
       stockReserved,
       updatedAt: FieldValue.serverTimestamp(),
       history: FieldValue.arrayUnion({ status, at: Date.now(), by: `${actor.role}:${actor.name || ''}`, note: String(note).slice(0, 300) }),
-    })
+    }
+    if (tracking && STAFF.includes(actor.role)) {
+      const courier = String(tracking.courier || '').trim().slice(0, 120)
+      const trackingId = String(tracking.trackingId || '').trim().slice(0, 120)
+      const trackingUrl = String(tracking.trackingUrl || '').trim().slice(0, 300)
+      patch.tracking = courier || trackingId || trackingUrl ? { courier, trackingId, trackingUrl } : null
+    }
+    tx.update(ref, patch)
     return { ...o, status }
   })
 
@@ -157,10 +165,10 @@ async function applyStatus({ orderId, status, note = '', actor }) {
 
 export const setOrderStatus = onCall({ secrets: [WHATSAPP_TOKEN] }, async (req) => {
   if (!req.auth) throw new HttpsError('unauthenticated', 'Please sign in.')
-  const { id, status, note } = req.data || {}
+  const { id, status, note, tracking } = req.data || {}
   if (!id || !status) throw new HttpsError('invalid-argument', 'Order and status are required.')
   const role = req.auth.token.role || 'user'
-  await applyStatus({ orderId: id, status, note, actor: { uid: req.auth.uid, role, name: req.auth.token.name || req.auth.token.email } })
+  await applyStatus({ orderId: id, status, note, tracking, actor: { uid: req.auth.uid, role, name: req.auth.token.name || req.auth.token.email } })
   return { ok: true }
 })
 
@@ -179,6 +187,7 @@ export const trackOrder = onCall(async (req) => {
   return {
     code: o.code,
     status: o.status,
+    tracking: o.tracking || null,
     history: o.history,
     items: o.items,
     subtotal: o.subtotal,

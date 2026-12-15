@@ -4,7 +4,7 @@ import CtaRing from './CtaRing.jsx'
 
 const cols = [
   { title: 'Salon', links: [['Home', '/'], ['Services', '/services'], ['Bridal & Groom', '/bridal'], ['Gallery', '/gallery']] },
-  { title: 'Shop', links: [['All products', '/shop'], ['Your bag', '/cart'], ['Track an order', '/track'], ['My orders', '/account']] },
+  { title: 'Shop', links: [['All products', '/shop'], ['Your bag', '/cart'], ['Track an order', '/track'], ['My orders', '/user']] },
   { title: 'Leaf', links: [['About Leaf', '/about'], ['Muhurtham calendar', '/muhurtham'], ['Leaf Academy', '/academy'], ['Contact', '/contact']] },
 ]
 

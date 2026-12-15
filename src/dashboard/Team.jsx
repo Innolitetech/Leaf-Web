@@ -33,7 +33,7 @@ export default function Team() {
     <div className="dash-page">
       <div className="dash-hello">
         <h1>Team &amp; roles</h1>
-        <p className="muted">Staff first create an account at /login, then you assign their role here. Once assigned, signing in at /login routes them straight to the dashboard.</p>
+        <p className="muted">Staff first create an account at /login, then you assign their role here. Once assigned, signing in at /login routes them automatically to their portal.</p>
       </div>
       <div className="dash-cols">
         <form className="dash-card" onSubmit={assign}>

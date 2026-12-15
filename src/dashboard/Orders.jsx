@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import OrderTimeline from '../components/OrderTimeline.jsx'
-import { Spinner, StatusPill } from '../components/ui.jsx'
+import { Field, Spinner, StatusPill } from '../components/ui.jsx'
 import { inr } from '../data/products.js'
 import { nextStatuses, statusInfo, STATUSES } from '../data/roles.js'
 import { backend } from '../lib/backend.js'
@@ -23,15 +23,35 @@ function OrderDrawer({ order, role, onClose }) {
   const toast = useToast()
   const [busy, setBusy] = useState(null)
   const [note, setNote] = useState('')
+  const [courier, setCourier] = useState(order.tracking?.courier || '')
+  const [trackingId, setTrackingId] = useState(order.tracking?.trackingId || '')
+  const [trackingUrl, setTrackingUrl] = useState(order.tracking?.trackingUrl || '')
   useScrollLock(true)
+
+  useEffect(() => {
+    setCourier(order.tracking?.courier || '')
+    setTrackingId(order.tracking?.trackingId || '')
+    setTrackingUrl(order.tracking?.trackingUrl || '')
+    setNote('')
+  }, [order.id, order.tracking?.courier, order.tracking?.trackingId, order.tracking?.trackingUrl])
+
   const showMoney = role !== 'packer'
   const actions = nextStatuses(role, order.status)
+  const hasTracking = Boolean(order.tracking?.courier || order.tracking?.trackingId || order.tracking?.trackingUrl)
+
+  const buildTracking = () => ({
+    courier: courier.trim(),
+    trackingId: trackingId.trim(),
+    trackingUrl: trackingUrl.trim(),
+  })
 
   const move = async (status) => {
     if (status === 'cancelled' && !confirm(`Cancel ${order.code}?`)) return
     setBusy(status)
     try {
-      await backend.updateOrderStatus(order.id, status, note)
+      const t = buildTracking()
+      const sendTracking = t.courier || t.trackingId || t.trackingUrl ? t : undefined
+      await backend.updateOrderStatus(order.id, status, note, sendTracking)
       toast(`${order.code} → ${statusInfo[status].label}`)
       setNote('')
     } catch (e) {
@@ -39,8 +59,21 @@ function OrderDrawer({ order, role, onClose }) {
     }
     setBusy(null)
   }
+
+  const saveTracking = async () => {
+    setBusy('tracking')
+    try {
+      await backend.updateOrderStatus(order.id, order.status, note || 'Updated shipment tracking details', buildTracking())
+      toast(`Tracking updated for ${order.code}`)
+      setNote('')
+    } catch (e) {
+      toast(e.message, 'error')
+    }
+    setBusy(null)
+  }
+
   const waCustomer = `https://wa.me/${normalisePhone(order.customer.phone)}?text=${encodeURIComponent(
-    `Hello ${order.customer.name.split(' ')[0]}, this is Leaf Professional Salon & Spa. Your order ${order.code} is now: ${statusInfo[order.status].label}. ${statusInfo[order.status].hint}`,
+    `Hello ${order.customer.name.split(' ')[0]}, this is Leaf Professional Salon & Spa. Your order ${order.code} is now: ${statusInfo[order.status].label}. ${statusInfo[order.status].hint}${order.tracking?.trackingId ? ` Tracking: ${order.tracking.courier ? `${order.tracking.courier} ` : ''}${order.tracking.trackingId}.` : ''}`,
   )}`
 
   return (
@@ -56,6 +89,20 @@ function OrderDrawer({ order, role, onClose }) {
         </header>
 
         <OrderTimeline status={order.status} history={order.history} />
+
+        {hasTracking && (
+          <div className="tracking-card">
+            <div>
+              <small>Shipment tracking</small>
+              <strong>{[order.tracking.courier, order.tracking.trackingId].filter(Boolean).join(' · ') || 'Tracking link attached'}</strong>
+            </div>
+            {order.tracking.trackingUrl && (
+              <a className="btn btn--outline btn--sm" href={order.tracking.trackingUrl} target="_blank" rel="noreferrer">
+                Open link ↗
+              </a>
+            )}
+          </div>
+        )}
 
         <section className="slip" id="packing-slip">
           <div className="slip__brand"><img src="/leaf-logo.svg" alt="Leaf" width="120" /> <span>Packing slip · {order.code}</span></div>
@@ -90,28 +137,57 @@ function OrderDrawer({ order, role, onClose }) {
           <p className="muted drawer__wa">WhatsApp bot: {order.whatsapp.status === 'sent' ? 'Leaf alerted ✓' : order.whatsapp.status === 'failed' ? `failed — ${order.whatsapp.error || 'check function logs'}` : order.whatsapp.note || order.whatsapp.status}</p>
         )}
 
-        {actions.length > 0 && (
+        {order.status !== 'cancelled' && (
           <div className="drawer__actions">
-            <label className="field">
-              <span className="field__label">Note (optional, kept in history)</span>
-              <input value={note} onChange={(e) => setNote(e.target.value)} placeholder={role === 'packer' ? 'e.g. courier & tracking number' : 'e.g. delivery on Friday, paid by UPI'} />
-            </label>
+            <h3 className="drawer__subhead">Update tracking &amp; status</h3>
+            <div className="form-grid">
+              <div className="form-grid__pair">
+                <Field label="Courier / delivery partner">
+                  <input value={courier} onChange={(e) => setCourier(e.target.value)} placeholder="e.g. ST Courier, India Post, Local delivery" />
+                </Field>
+                <Field label="Tracking code / AWB">
+                  <input value={trackingId} onChange={(e) => setTrackingId(e.target.value)} placeholder="e.g. ST-MDU-84920" />
+                </Field>
+              </div>
+              <Field label="Tracking link (optional)">
+                <input type="url" value={trackingUrl} onChange={(e) => setTrackingUrl(e.target.value)} placeholder="https://…" />
+              </Field>
+              <Field label="Status note (optional, kept in history)">
+                <input value={note} onChange={(e) => setNote(e.target.value)} placeholder={role === 'packer' ? 'e.g. packed with bubble wrap, handed to courier' : 'e.g. delivery on Friday, paid by UPI'} />
+              </Field>
+            </div>
             <div className="btn-row">
               {actions.map((s) => (
                 <button type="button" key={s} className={`btn ${s === 'cancelled' ? 'btn--danger' : 'btn--emerald'}`} disabled={Boolean(busy)} onClick={() => move(s)}>
                   {busy === s ? 'Saving…' : ACTION_LABEL[s]}
                 </button>
               ))}
+              <button type="button" className="btn btn--outline" disabled={Boolean(busy)} onClick={saveTracking}>
+                {busy === 'tracking' ? 'Saving…' : 'Save tracking info'}
+              </button>
             </div>
           </div>
         )}
+
+        {order.status === 'cancelled' && actions.length > 0 && (
+          <div className="drawer__actions">
+            <div className="btn-row" style={{ marginTop: 0 }}>
+              {actions.map((s) => (
+                <button type="button" key={s} className="btn btn--emerald" disabled={Boolean(busy)} onClick={() => move(s)}>
+                  {busy === s ? 'Saving…' : ACTION_LABEL[s]}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="btn-row drawer__foot">
           {role !== 'packer' && <a className="btn btn--whatsapp btn--sm" href={waCustomer} target="_blank" rel="noreferrer">Message customer on WhatsApp ↗</a>}
           <button type="button" className="btn btn--outline btn--sm" onClick={() => window.print()}>Print packing slip</button>
         </div>
 
         <details className="drawer__history">
-          <summary>History</summary>
+          <summary>History ({order.history.length})</summary>
           <ul>
             {order.history.map((h, i) => (
               <li key={i}><strong>{statusInfo[h.status]?.label}</strong> · {fmtDate(h.at)} · {h.by}{h.note ? ` — ${h.note}` : ''}</li>
@@ -127,13 +203,22 @@ export default function Orders({ orders }) {
   const { user } = useAuth()
   const role = user.role
   const [params, setParams] = useSearchParams()
-  const [tab, setTab] = useState(role === 'packer' ? 'confirmed' : 'requested')
+  const [tab, setTab] = useState(role === 'packer' ? 'confirmed' : 'all')
   const [q, setQ] = useState('')
   const tabs = role === 'packer' ? ['confirmed', 'packing', 'packed', 'dispatched'] : ['all', ...STATUSES]
 
   const list = useMemo(() => {
     const s = q.trim().toLowerCase()
-    return (orders || []).filter((o) => (tab === 'all' || o.status === tab) && (!s || o.code.toLowerCase().includes(s) || o.customer.name.toLowerCase().includes(s) || o.customer.phone.includes(s)))
+    return (orders || []).filter(
+      (o) =>
+        (tab === 'all' || o.status === tab) &&
+        (!s ||
+          o.code.toLowerCase().includes(s) ||
+          o.customer.name.toLowerCase().includes(s) ||
+          o.customer.phone.includes(s) ||
+          (o.tracking?.trackingId || '').toLowerCase().includes(s) ||
+          (o.tracking?.courier || '').toLowerCase().includes(s)),
+    )
   }, [orders, tab, q])
 
   const openId = params.get('open')
@@ -144,8 +229,8 @@ export default function Orders({ orders }) {
   return (
     <div className="dash-page">
       <div className="dash-hello">
-        <h1>{role === 'packer' ? 'Packing station' : 'Orders'}</h1>
-        <input className="dash-search" placeholder="Search code, name or phone" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search orders" />
+        <h1>{role === 'packer' ? 'Packing station' : 'Orders & tracking'}</h1>
+        <input className="dash-search" placeholder="Search code, name, phone or tracking ID" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search orders" />
       </div>
       <div className="dash-tabs" role="tablist">
         {tabs.map((t) => (
@@ -165,7 +250,10 @@ export default function Orders({ orders }) {
             <tbody>
               {list.map((o) => (
                 <tr key={o.id} onClick={() => setParams({ open: o.id })} className={o.status === 'requested' ? 'is-new' : ''}>
-                  <td><strong>{o.code}</strong></td>
+                  <td>
+                    <strong>{o.code}</strong>
+                    {o.tracking?.trackingId && <small>{[o.tracking.courier, o.tracking.trackingId].filter(Boolean).join(' · ')}</small>}
+                  </td>
                   <td>{o.customer.name}<small>{o.customer.phone}</small></td>
                   <td>{o.count}</td>
                   {role !== 'packer' && <td>{inr(o.subtotal)}</td>}

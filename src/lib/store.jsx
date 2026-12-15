@@ -14,6 +14,7 @@ export function AuthProvider({ children }) {
     signUp: backend.signUp,
     signOut: backend.signOut,
     resetPassword: backend.resetPassword,
+    updateProfile: backend.updateProfile,
   }), [user])
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>
 }

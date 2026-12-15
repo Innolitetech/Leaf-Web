@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { nav } from '../data/site.js'
 import { useAuth, useCart } from '../lib/store.jsx'
-import { STAFF_ROLES } from '../data/roles.js'
+import { portalLabel, portalPath } from '../data/roles.js'
 import { useScrollLock } from '../motion/SmoothScroll.jsx'
 
 const Icon = ({ d, size = 18, ...p }) => (
@@ -107,8 +107,8 @@ export default function Header() {
     timer.current = setTimeout(() => setOpen(null), 160)
   }
 
-  const accountTo = user ? (STAFF_ROLES.includes(user.role) ? '/dashboard' : '/account') : '/login'
-  const accountLabel = user ? (STAFF_ROLES.includes(user.role) ? 'Dashboard' : 'Account') : 'Sign in'
+  const accountTo = user ? portalPath(user.role) : '/login'
+  const accountLabel = user ? portalLabel(user.role) : 'Sign in'
 
   return (
     <>

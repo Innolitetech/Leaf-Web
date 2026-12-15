@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Eyebrow, Field, useSeo } from '../components/ui.jsx'
-import { roleInfo, STAFF_ROLES } from '../data/roles.js'
+import { portalPath, roleInfo, STAFF_ROLES } from '../data/roles.js'
 import { demoAccounts, DEMO_PASSWORD, isDemo } from '../lib/backend.js'
 import { useAuth } from '../lib/store.jsx'
 
@@ -21,7 +21,7 @@ export default function Login() {
   const [form, setForm] = useState({ name: '', phone: '', email: '', password: '' })
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
-  const destination = (role) => (STAFF_ROLES.includes(role) ? '/dashboard' : state?.from || '/account')
+  const destination = (role) => (STAFF_ROLES.includes(role) ? portalPath(role) : state?.from || '/user')
 
   useEffect(() => {
     if (user) nav(destination(user.role), { replace: true })

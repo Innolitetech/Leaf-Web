@@ -1,12 +1,115 @@
+/* ═══ Live Website Announcement Bar ═══════════════════════ */
+.announce-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 85;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: calc(8px + env(safe-area-inset-top)) 44px 8px 16px;
+  font-size: 0.84rem;
+  line-height: 1.38;
+  transition: background-color 0.25s, color 0.25s;
+}
+.announce-bar--gold {
+  background: var(--gold);
+  color: var(--forest);
+  border-bottom: 1px solid rgba(3, 28, 24, 0.14);
+}
+.announce-bar--emerald {
+  background: var(--emerald);
+  color: var(--ivory);
+  border-bottom: 1px solid rgba(224, 201, 139, 0.24);
+}
+.announce-bar--ivory {
+  background: var(--ivory);
+  color: var(--forest);
+  border-bottom: 1px solid var(--line-light);
+}
+.announce-bar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: min(1160px, 100%);
+}
+.announce-bar__text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+  text-align: center;
+  font-weight: 500;
+}
+.announce-bar__cta {
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+}
+.announce-bar--emerald .announce-bar__cta {
+  color: var(--gold-soft);
+}
+.announce-bar__nav {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 1rem;
+  opacity: 0.78;
+  transition: opacity 0.2s, background-color 0.2s;
+}
+.announce-bar__nav:hover {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.08);
+}
+.announce-bar--emerald .announce-bar__nav:hover {
+  background: rgba(247, 243, 234, 0.14);
+}
+.announce-bar__close {
+  position: absolute;
+  right: 10px;
+  top: calc(50% + env(safe-area-inset-top) / 2);
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 1.15rem;
+  line-height: 1;
+  opacity: 0.72;
+  transition: opacity 0.2s, background-color 0.2s;
+}
+.announce-bar__close:hover {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.08);
+}
+.announce-bar--emerald .announce-bar__close:hover {
+  background: rgba(247, 243, 234, 0.14);
+}
+@media (max-width: 560px) {
+  .announce-bar {
+    font-size: 0.8rem;
+    padding: calc(7px + env(safe-area-inset-top)) 38px 7px 12px;
+  }
+}
+
 /* ═══ Header — Floating dock that lifts on scroll (Navbar 12) ═══ */
 .float-header {
   position: fixed;
-  inset: 0 0 auto;
+  inset: var(--announce-h, 0px) 0 auto;
   z-index: 80;
   display: flex;
   justify-content: center;
   padding: calc(14px + env(safe-area-inset-top)) clamp(12px, 3vw, 24px) 0;
   pointer-events: none;
+  transition: top 0.25s var(--ease-out);
 }
 .float-dock {
   pointer-events: auto;
@@ -262,7 +365,7 @@
 .float-mobile {
   border-top: 1px solid rgba(247, 243, 234, 0.1);
   padding: 8px 12px 14px;
-  max-height: calc(100dvh - 104px - env(safe-area-inset-top));
+  max-height: calc(100dvh - var(--announce-h, 0px) - 104px - env(safe-area-inset-top));
   overflow-y: auto;
   animation: float-drop 0.28s var(--ease-out) both;
 }
@@ -804,6 +907,31 @@
 .timeline-cancelled {
   margin: 20px 0;
   color: #8a3426;
+}
+.tracking-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--ivory-deep);
+  border: 1px solid rgba(201, 164, 92, 0.36);
+  border-left: 3px solid var(--gold);
+}
+.tracking-card small {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink-meta);
+  margin-bottom: 2px;
+}
+.tracking-card strong {
+  font-size: 0.96rem;
+  color: var(--forest);
 }
 @media (max-width: 640px) {
   .timeline {

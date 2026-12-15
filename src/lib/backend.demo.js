@@ -51,12 +51,93 @@ function sampleDates() {
 
 function ensureSeed() {
   if (!localStorage.getItem(K.users)) {
-    write(K.users, demoAccounts.map((a, i) => ({ uid: `demo-${a.role}`, ...a, phone: '', password: DEMO_PASSWORD, createdAt: Date.now() - i * 1e7 })))
+    write(K.users, demoAccounts.map((a, i) => ({ uid: `demo-${a.role}`, ...a, phone: a.role === 'user' ? '9876543210' : '', password: DEMO_PASSWORD, createdAt: Date.now() - i * 1e7 })))
   }
   if (!localStorage.getItem(K.products)) write(K.products, seedProducts.map((p) => ({ ...p, active: true, image: '' })))
-  if (!localStorage.getItem(K.orders)) write(K.orders, [])
+  if (!localStorage.getItem(K.orders)) {
+    const now = Date.now()
+    write(K.orders, [
+      {
+        id: 'o-demo-1',
+        code: 'LEAF-26A1',
+        uid: 'demo-user',
+        customer: {
+          name: 'Demo Customer',
+          phone: '9876543210',
+          email: 'user@leaf.demo',
+          address: '14 KK Nagar Main Road, Near Anna Bus Stand',
+          city: 'Madurai',
+          pincode: '625020',
+          notes: 'Evening delivery preferred',
+        },
+        items: [
+          { id: 'botanical-hair-spa-mask', name: 'Botanical Hair Spa Mask', size: '200 g', price: 650, qty: 1 },
+          { id: 'cold-pressed-hair-oil', name: 'Cold-Pressed Hair Oil', size: '100 ml', price: 420, qty: 1 },
+        ],
+        subtotal: 1070,
+        count: 2,
+        status: 'dispatched',
+        tracking: {
+          courier: 'ST Courier Madurai',
+          trackingId: 'ST-MDU-84920',
+          trackingUrl: '',
+        },
+        history: [
+          { status: 'requested', at: now - 1000 * 60 * 60 * 36, by: 'customer' },
+          { status: 'confirmed', at: now - 1000 * 60 * 60 * 30, by: 'owner:Leaf Owner', note: 'Confirmed via WhatsApp' },
+          { status: 'packing', at: now - 1000 * 60 * 60 * 18, by: 'packer:Packing Station' },
+          { status: 'packed', at: now - 1000 * 60 * 60 * 16, by: 'packer:Packing Station' },
+          { status: 'dispatched', at: now - 1000 * 60 * 60 * 5, by: 'owner:Leaf Owner', note: 'Dispatched via ST Courier Madurai (ST-MDU-84920)' },
+        ],
+        whatsapp: { status: 'demo', note: 'Demo mode — in production the WhatsApp bot alerts Leaf instantly.' },
+        createdAt: now - 1000 * 60 * 60 * 36,
+        updatedAt: now - 1000 * 60 * 60 * 5,
+      },
+      {
+        id: 'o-demo-2',
+        code: 'LEAF-26B4',
+        uid: 'demo-user',
+        customer: {
+          name: 'Demo Customer',
+          phone: '9876543210',
+          email: 'user@leaf.demo',
+          address: '14 KK Nagar Main Road, Near Anna Bus Stand',
+          city: 'Madurai',
+          pincode: '625020',
+          notes: '',
+        },
+        items: [
+          { id: 'bridal-glow-kit', name: 'Bridal Glow Prep Kit', size: '4-piece kit', price: 1850, qty: 1 },
+        ],
+        subtotal: 1850,
+        count: 1,
+        status: 'requested',
+        tracking: null,
+        history: [{ status: 'requested', at: now - 1000 * 60 * 45, by: 'customer' }],
+        whatsapp: { status: 'demo', note: 'Demo mode — in production the WhatsApp bot alerts Leaf instantly.' },
+        createdAt: now - 1000 * 60 * 45,
+        updatedAt: now - 1000 * 60 * 45,
+      },
+    ])
+  }
   if (!localStorage.getItem(K.cal)) write(K.cal, sampleDates())
-  if (!localStorage.getItem(K.settings)) write(K.settings, { whatsappNumber: '', notice: '' })
+  if (!localStorage.getItem(K.settings)) {
+    write(K.settings, {
+      whatsappNumber: '',
+      notice: '',
+      announcements: [
+        {
+          id: 'ann-seasonal',
+          text: 'Bridal & Muhurtham consultations are now open for the upcoming season.',
+          ctaLabel: 'View Muhurtham dates',
+          ctaTo: '/muhurtham',
+          tone: 'gold',
+          active: true,
+          createdAt: Date.now(),
+        },
+      ],
+    })
+  }
 }
 
 // ── tiny pub/sub (same tab + cross-tab) ─────────────────────
@@ -187,14 +268,17 @@ export const demoBackend = {
     const b = on(K.session, push)
     return () => (a(), b())
   },
-  async updateOrderStatus(id, status, note = '') {
+  async updateOrderStatus(id, status, note = '', tracking = null) {
     const me = currentUser() || fail('Please sign in.')
     const orders = read(K.orders, [])
     const o = orders.find((x) => x.id === id) || fail('Order not found.')
     if (me.role === 'user' && o.uid !== me.uid) fail('Not your order.')
-    if (!nextStatuses(me.role, o.status).includes(status)) fail(`A ${me.role} can’t move an order from ${o.status} to ${status}.`)
+    const sameStatusTrackingOnly = Boolean(tracking) && status === o.status && ['owner', 'admin', 'packer'].includes(me.role)
+    if (!sameStatusTrackingOnly && !nextStatuses(me.role, o.status).includes(status)) {
+      fail(`A ${me.role} can’t move an order from ${o.status} to ${status}.`)
+    }
     // stock: reserve on confirm, release on cancel-after-confirm
-    if (status === 'confirmed' || (status === 'cancelled' && o.status !== 'requested')) {
+    if (!sameStatusTrackingOnly && (status === 'confirmed' || (status === 'cancelled' && o.status !== 'requested'))) {
       const dir = status === 'confirmed' ? -1 : 1
       write(K.products, read(K.products, []).map((p) => {
         const line = o.items.find((i) => i.id === p.id)
@@ -202,13 +286,39 @@ export const demoBackend = {
       }))
     }
     const now = Date.now()
-    write(K.orders, orders.map((x) => (x.id === id ? { ...x, status, updatedAt: now, history: [...x.history, { status, at: now, by: `${me.role}:${me.name}`, note }] } : x)))
+    const cleanTracking = tracking
+      ? {
+          courier: String(tracking.courier || '').trim(),
+          trackingId: String(tracking.trackingId || '').trim(),
+          trackingUrl: String(tracking.trackingUrl || '').trim(),
+        }
+      : o.tracking || null
+    const mergedTracking = cleanTracking && (cleanTracking.courier || cleanTracking.trackingId || cleanTracking.trackingUrl) ? cleanTracking : null
+    const histNote =
+      note ||
+      (sameStatusTrackingOnly && mergedTracking
+        ? `Tracking updated: ${[mergedTracking.courier, mergedTracking.trackingId].filter(Boolean).join(' · ')}`
+        : '')
+    write(
+      K.orders,
+      orders.map((x) =>
+        x.id === id
+          ? {
+              ...x,
+              status,
+              tracking: mergedTracking,
+              updatedAt: now,
+              history: [...x.history, { status, at: now, by: `${me.role}:${me.name}`, note: histNote }],
+            }
+          : x,
+      ),
+    )
   },
   async trackOrder(code, phone) {
-    await delay(400)
+    await delay(300)
     const o = read(K.orders, []).find((x) => x.code.toUpperCase() === code.trim().toUpperCase())
     if (!o || o.customer.phone.replace(/\D/g, '').slice(-10) !== phone.replace(/\D/g, '').slice(-10)) fail('No order matches that code and phone number.')
-    return { code: o.code, status: o.status, history: o.history, items: o.items, subtotal: o.subtotal, createdAt: o.createdAt }
+    return { code: o.code, status: o.status, tracking: o.tracking || null, history: o.history, items: o.items, subtotal: o.subtotal, createdAt: o.createdAt }
   },
 
   // ── muhurtham calendar ──

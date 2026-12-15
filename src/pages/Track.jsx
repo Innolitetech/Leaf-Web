@@ -58,6 +58,19 @@ export default function Track() {
                 <StatusPill status={res.status} />
                 <span>{statusInfo[res.status]?.hint}</span>
               </div>
+              {res.tracking && (res.tracking.courier || res.tracking.trackingId || res.tracking.trackingUrl) && (
+                <div className="tracking-card">
+                  <div>
+                    <small>Shipment tracking</small>
+                    <strong>{[res.tracking.courier, res.tracking.trackingId].filter(Boolean).join(' · ') || 'Tracking link ready'}</strong>
+                  </div>
+                  {res.tracking.trackingUrl && (
+                    <a className="btn btn--outline btn--sm" href={res.tracking.trackingUrl} target="_blank" rel="noreferrer">
+                      Open courier tracking ↗
+                    </a>
+                  )}
+                </div>
+              )}
               <OrderTimeline status={res.status} history={res.history} />
               <ul className="placed__items">
                 {res.items.map((i) => (

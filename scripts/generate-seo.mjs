@@ -38,6 +38,10 @@ ${pages.map(([p, pr, cf]) => `  <url><loc>${SITE}${p}</loc><lastmod>${today}</la
 const robots = `# Leaf Professional Salon & Spa
 User-agent: *
 Allow: /
+Disallow: /owner
+Disallow: /admin
+Disallow: /packer
+Disallow: /user
 Disallow: /dashboard
 Disallow: /account
 Disallow: /login
