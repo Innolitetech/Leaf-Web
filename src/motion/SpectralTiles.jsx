@@ -1,15 +1,14 @@
 import { useEffect, useRef } from 'react'
 import { Renderer, Program, Mesh, Triangle, Texture } from 'ogl'
 import { gsap } from './gsap.js'
-import { prefersReducedMotion } from './SmoothScroll.jsx'
+import { isCoarsePointer, prefersReducedMotion } from './SmoothScroll.jsx'
 import { onIntroDone } from './LogoLoader.jsx'
 
 /**
- * Spectral Tiles — an original WebGL implementation inspired by the ReactBits Pro
- * "Spectral Tiles" idea, tuned to Leaf's greens. A video (or image) is shown
- * through a grid of glass tiles: a green spectral sweep travels across the grid,
- * tiles near the cursor magnify with chromatic separation, and the grid reveals
- * outward from the centre when the page intro finishes.
+ * Spectral Tiles — WebGL glass-tile hero shader tuned to Leaf's botanical
+ * emerald and antique gold palette. Optimised with cached bounds, mobile DPR
+ * capping, subtle refraction (no harsh chromatic streaking), visibility pausing,
+ * and single-frame rendering under prefers-reduced-motion.
  */
 const vertex = /* glsl */ `
 attribute vec2 uv;
@@ -58,51 +57,50 @@ void main(){
   float r = hash(id);
   vec2 cuv = (id + 0.5) / cells;
 
-  // intro: tiles light up outward from the centre with jitter
+  // Center-outward architectural reveal
   float dc = length((cuv - 0.5) * vec2(aspect, 1.0));
-  float reveal = clamp(uIntro * 2.4 - dc * 1.5 - r * 0.5, 0.0, 1.0);
+  float reveal = clamp(uIntro * 2.4 - dc * 1.45 - r * 0.45, 0.0, 1.0);
   reveal = reveal * reveal * (3.0 - 2.0 * reveal);
 
-  // cursor proximity
+  // Subtle pointer lens on desktop
   float md = length((cuv - uMouse) * vec2(aspect, 1.0));
-  float prox = smoothstep(0.42, 0.0, md) * uHover;
+  float prox = smoothstep(0.38, 0.0, md) * uHover;
   vec2 dir = normalize((cuv - uMouse) * vec2(aspect, 1.0) + 1e-4);
 
-  // per-tile glass: magnify near the cursor, gentle breathing drift
-  vec2 uv = vUv - (local - 0.5) / cells * prox * 0.55;
-  uv += (vec2(hash(id + 3.1), hash(id + 7.7)) - 0.5) * 0.0035 * sin(uTime * 0.7 + r * 6.2831);
+  vec2 uv = vUv - (local - 0.5) / cells * prox * 0.42;
+  uv += (vec2(hash(id + 3.1), hash(id + 7.7)) - 0.5) * 0.0022 * sin(uTime * 0.55 + r * 6.2831);
 
   vec2 tuv = cover(uv);
-  float ca = (0.0015 + prox * 0.011 + r * 0.0015) * uStrength;
-  vec2 off = dir / vec2(aspect, 1.0) * ca;
+  // Restrained prism refraction — never creates rainbow smears on narrow viewports
+  float ca = (0.0007 + prox * 0.0045) * uStrength;
+  vec2 off = dir / vec2(max(aspect, 0.9), 1.0) * ca;
   vec3 col;
-  col.r = texture2D(uTex, tuv + off).r;
-  col.g = texture2D(uTex, tuv).g;
-  col.b = texture2D(uTex, tuv - off).b;
+  col.r = texture2D(uTex, clamp(tuv + off, 0.001, 0.999)).r;
+  col.g = texture2D(uTex, clamp(tuv, 0.001, 0.999)).g;
+  col.b = texture2D(uTex, clamp(tuv - off, 0.001, 0.999)).b;
 
-  // botanical grade: pull midtones toward emerald, keep highlights warm
+  // Botanical emerald + warm highlight grade
   float lum = dot(col, vec3(0.299, 0.587, 0.114));
-  vec3 graded = mix(uBase, mix(uC2, vec3(0.97, 0.95, 0.9), 0.55), smoothstep(0.05, 0.95, lum));
-  col = mix(col, graded, 0.32);
+  vec3 graded = mix(uBase, mix(uC1, vec3(0.97, 0.95, 0.9), 0.52), smoothstep(0.06, 0.94, lum));
+  col = mix(col, graded, 0.36);
 
-  // spectral sweep — a slow diagonal band of green light, phase-shifted per tile
-  float band = sin((cuv.x * 1.25 + cuv.y * 0.75) * 5.5 - uTime * 0.9 + r * 1.6) * 0.5 + 0.5;
-  band = pow(band, 10.0);
-  col += spectral(r * 0.6 + uTime * 0.04 + cuv.x * 0.5) * band * 0.26 * uStrength;
-  col += spectral(r + uTime * 0.12) * prox * 0.22 * uStrength;
+  // Quiet diagonal light sweep across tiles
+  float band = sin((cuv.x * 1.2 + cuv.y * 0.7) * 5.0 - uTime * 0.72 + r * 1.4) * 0.5 + 0.5;
+  band = pow(band, 11.0);
+  col += spectral(r * 0.5 + uTime * 0.03 + cuv.x * 0.4) * band * 0.16 * uStrength;
+  col += spectral(r + uTime * 0.08) * prox * 0.14 * uStrength;
 
-  // tile seams + a fine champagne rim that brightens near the cursor
+  // Hairline glass seams + subtle champagne rim near cursor
   vec2 e = min(local, 1.0 - local) * uTile;
   float m = min(e.x, e.y);
   float seam = smoothstep(0.0, 1.1, m);
-  float rim = 1.0 - smoothstep(0.0, 3.0, m);
-  col = mix(mix(col, uBase, 0.55), col, seam);
-  col += vec3(0.79, 0.64, 0.36) * rim * (0.05 + prox * 0.35);
+  float rim = 1.0 - smoothstep(0.0, 2.6, m);
+  col = mix(mix(col, uBase, 0.46), col, seam);
+  col += vec3(0.79, 0.64, 0.36) * rim * (0.04 + prox * 0.24);
 
-  // unrevealed tiles are deep forest; a lime flash as each one turns
-  vec3 dark = uBase + spectral(r) * 0.025;
+  vec3 dark = uBase + uC1 * 0.06;
   col = mix(dark, col, reveal);
-  col += uC2 * (reveal * (1.0 - reveal)) * 0.9;
+  col += uC3 * (reveal * (1.0 - reveal)) * 0.32;
 
   gl_FragColor = vec4(col, 1.0);
 }
@@ -116,9 +114,9 @@ const hex = (h) => {
 export default function SpectralTiles({
   video,
   image,
-  tileSize = 72,
+  tileSize = 78,
   strength = 1,
-  colors = ['#0B4035', '#84CC16', '#C9A45C'],
+  colors = ['#0B4035', '#234E42', '#C9A45C'],
   base = '#031C18',
   className = '',
 }) {
@@ -126,8 +124,10 @@ export default function SpectralTiles({
 
   useEffect(() => {
     const el = host.current
+    if (!el) return
     const reduced = prefersReducedMotion()
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.75)
+    const coarse = isCoarsePointer()
+    const dpr = coarse ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)
     let renderer
     try {
       renderer = new Renderer({ dpr, alpha: false, antialias: false })
@@ -139,7 +139,13 @@ export default function SpectralTiles({
     gl.clearColor(...hex(base), 1)
     el.appendChild(gl.canvas)
 
-    const texture = new Texture(gl, { generateMipmaps: false, minFilter: gl.LINEAR, magFilter: gl.LINEAR, wrapS: gl.CLAMP_TO_EDGE, wrapT: gl.CLAMP_TO_EDGE })
+    const texture = new Texture(gl, {
+      generateMipmaps: false,
+      minFilter: gl.LINEAR,
+      magFilter: gl.LINEAR,
+      wrapS: gl.CLAMP_TO_EDGE,
+      wrapT: gl.CLAMP_TO_EDGE,
+    })
     const program = new Program(gl, {
       vertex,
       fragment,
@@ -152,7 +158,7 @@ export default function SpectralTiles({
         uHover: { value: 0 },
         uMouse: { value: [0.5, 0.5] },
         uTile: { value: tileSize * dpr },
-        uStrength: { value: strength },
+        uStrength: { value: coarse ? strength * 0.7 : strength },
         uC1: { value: hex(colors[0]) },
         uC2: { value: hex(colors[1]) },
         uC3: { value: hex(colors[2]) },
@@ -162,21 +168,25 @@ export default function SpectralTiles({
     const mesh = new Mesh(gl, { geometry: new Triangle(gl), program })
     const U = program.uniforms
 
-    // media: try the video first, fall back to the poster image
+    const renderOnce = () => renderer.render({ scene: mesh })
+
     let vid = null
     const useImage = () => {
       if (!image) return
       const im = new Image()
       im.crossOrigin = 'anonymous'
+      im.decoding = 'async'
+      im.fetchPriority = 'high'
       im.onload = () => {
         texture.image = im
         U.uTexRes.value = [im.naturalWidth, im.naturalHeight]
+        renderOnce()
       }
       im.src = image
     }
     if (video) {
       vid = document.createElement('video')
-      Object.assign(vid, { muted: true, loop: true, playsInline: true, autoplay: true, crossOrigin: 'anonymous', preload: 'auto' })
+      Object.assign(vid, { muted: true, loop: true, playsInline: true, autoplay: true, crossOrigin: 'anonymous', preload: 'metadata' })
       vid.setAttribute('muted', '')
       vid.addEventListener('loadeddata', () => {
         U.uTexRes.value = [vid.videoWidth, vid.videoHeight]
@@ -185,40 +195,56 @@ export default function SpectralTiles({
       })
       vid.addEventListener('error', useImage, { once: true })
       vid.src = video
-      useImage() // show the poster while the video buffers
-    } else useImage()
+      useImage()
+    } else {
+      useImage()
+    }
 
+    let bounds = el.getBoundingClientRect()
     const resize = () => {
-      const { width, height } = el.getBoundingClientRect()
-      renderer.setSize(Math.max(1, width), Math.max(1, height))
+      bounds = el.getBoundingClientRect()
+      const w = Math.max(1, bounds.width)
+      const h = Math.max(1, bounds.height)
+      renderer.setSize(w, h)
       U.uRes.value = [gl.canvas.width, gl.canvas.height]
+      const responsiveTile = w < 640 ? Math.max(54, Math.round(tileSize * 0.76)) : tileSize
+      U.uTile.value = responsiveTile * dpr
+      renderOnce()
     }
     const ro = new ResizeObserver(resize)
     ro.observe(el)
     resize()
 
-    // pointer
     const target = { x: 0.5, y: 0.5, h: 0 }
     const onMove = (e) => {
-      const b = el.getBoundingClientRect()
-      target.x = (e.clientX - b.left) / b.width
-      target.y = 1 - (e.clientY - b.top) / b.height
+      target.x = (e.clientX - bounds.left) / Math.max(1, bounds.width)
+      target.y = 1 - (e.clientY - bounds.top) / Math.max(1, bounds.height)
       target.h = 1
     }
-    const onLeave = () => (target.h = 0)
-    el.addEventListener('pointermove', onMove)
-    el.addEventListener('pointerleave', onLeave)
+    const onLeave = () => {
+      target.h = 0
+    }
+    if (!coarse && !reduced) {
+      el.addEventListener('pointermove', onMove, { passive: true })
+      el.addEventListener('pointerleave', onLeave)
+    }
 
-    // intro waits for the logo loader
     let introTween
-    if (!reduced) onIntroDone(() => (introTween = gsap.to(U.uIntro, { value: 1, duration: 2.6, ease: 'power2.out', delay: 0.1 })))
+    if (!reduced) {
+      onIntroDone(() => {
+        introTween = gsap.to(U.uIntro, { value: 1, duration: 2.1, ease: 'power2.out', delay: 0.05 })
+      })
+    }
 
     let visible = true
-    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting))
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+    })
     io.observe(el)
+
     const tick = (t) => {
-      if (!visible) return
-      U.uTime.value = reduced ? 0 : t
+      if (!visible || document.hidden) return
+      U.uTime.value = t
       const m = U.uMouse.value
       m[0] += (target.x - m[0]) * 0.08
       m[1] += (target.y - m[1]) * 0.08
@@ -226,15 +252,19 @@ export default function SpectralTiles({
       if (vid && texture.image === vid && vid.readyState >= vid.HAVE_CURRENT_DATA) texture.needsUpdate = true
       renderer.render({ scene: mesh })
     }
-    gsap.ticker.add(tick)
+
+    if (!reduced) gsap.ticker.add(tick)
+    else renderOnce()
 
     return () => {
       gsap.ticker.remove(tick)
       introTween?.kill()
       ro.disconnect()
       io.disconnect()
-      el.removeEventListener('pointermove', onMove)
-      el.removeEventListener('pointerleave', onLeave)
+      if (!coarse && !reduced) {
+        el.removeEventListener('pointermove', onMove)
+        el.removeEventListener('pointerleave', onLeave)
+      }
       if (vid) {
         vid.pause()
         vid.removeAttribute('src')
@@ -245,5 +275,12 @@ export default function SpectralTiles({
     }
   }, [video, image, tileSize, strength, base, colors[0], colors[1], colors[2]]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  return <div ref={host} className={`spectral-tiles ${className}`} style={image ? { '--spectral-fallback': `url(${image})` } : undefined} aria-hidden="true" />
+  return (
+    <div
+      ref={host}
+      className={`spectral-tiles ${className}`}
+      style={image ? { '--spectral-fallback': `url(${image})` } : undefined}
+      aria-hidden="true"
+    />
+  )
 }

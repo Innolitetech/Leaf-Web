@@ -52,7 +52,7 @@ function OrderDrawer({ order, role, onClose }) {
             <h2>{order.code}</h2>
           </div>
           <StatusPill status={order.status} />
-          <button className="drawer__close" onClick={onClose} aria-label="Close">×</button>
+          <button type="button" className="drawer__close" onClick={onClose} aria-label="Close">×</button>
         </header>
 
         <OrderTimeline status={order.status} history={order.history} />
@@ -98,7 +98,7 @@ function OrderDrawer({ order, role, onClose }) {
             </label>
             <div className="btn-row">
               {actions.map((s) => (
-                <button key={s} className={`btn ${s === 'cancelled' ? 'btn--danger' : 'btn--emerald'}`} disabled={Boolean(busy)} onClick={() => move(s)}>
+                <button type="button" key={s} className={`btn ${s === 'cancelled' ? 'btn--danger' : 'btn--emerald'}`} disabled={Boolean(busy)} onClick={() => move(s)}>
                   {busy === s ? 'Saving…' : ACTION_LABEL[s]}
                 </button>
               ))}
@@ -107,7 +107,7 @@ function OrderDrawer({ order, role, onClose }) {
         )}
         <div className="btn-row drawer__foot">
           {role !== 'packer' && <a className="btn btn--whatsapp btn--sm" href={waCustomer} target="_blank" rel="noreferrer">Message customer on WhatsApp ↗</a>}
-          <button className="btn btn--outline btn--sm" onClick={() => window.print()}>Print packing slip</button>
+          <button type="button" className="btn btn--outline btn--sm" onClick={() => window.print()}>Print packing slip</button>
         </div>
 
         <details className="drawer__history">
@@ -149,7 +149,7 @@ export default function Orders({ orders }) {
       </div>
       <div className="dash-tabs" role="tablist">
         {tabs.map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'is-active' : ''} onClick={() => setTab(t)}>
+          <button type="button" key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'is-active' : ''} onClick={() => setTab(t)}>
             {t === 'all' ? 'All' : statusInfo[t].label} <span>{count(t)}</span>
           </button>
         ))}
@@ -171,7 +171,7 @@ export default function Orders({ orders }) {
                   {role !== 'packer' && <td>{inr(o.subtotal)}</td>}
                   <td>{fmtDate(o.createdAt)}</td>
                   <td><StatusPill status={o.status} /></td>
-                  <td><button className="link-btn" onClick={(e) => (e.stopPropagation(), setParams({ open: o.id }))}>Open →</button></td>
+                  <td><button type="button" className="link-btn" onClick={(e) => (e.stopPropagation(), setParams({ open: o.id }))}>Open</button></td>
                 </tr>
               ))}
             </tbody>

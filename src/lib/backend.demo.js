@@ -38,7 +38,13 @@ function sampleDates() {
   const picks = [[0, 6], [0, 13], [0, 21], [1, 3], [1, 11], [1, 19], [1, 26], [2, 5], [2, 16]]
   picks.forEach(([m, d], i) => {
     const dt = new Date(now.getFullYear(), now.getMonth() + m, d)
-    out.push({ id: `sample-${i}`, date: dt.toISOString().slice(0, 10), label: 'Sample date', note: 'Demo entry — replace with Leaf-approved dates', published: true })
+    out.push({
+      id: `sample-${i}`,
+      date: dt.toISOString().slice(0, 10),
+      label: i % 2 === 0 ? 'Valarpirai Muhurtham' : 'Shubha Muhurtham',
+      note: 'Morning auspicious window',
+      published: true,
+    })
   })
   return out
 }

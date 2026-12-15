@@ -7,7 +7,9 @@ import { dirname, resolve } from 'node:path'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const envFile = resolve(root, '.env')
 const fromEnv = existsSync(envFile) ? (readFileSync(envFile, 'utf8').match(/^SITE_URL=(.+)$/m) || [])[1] : null
-const SITE = (process.env.SITE_URL || fromEnv || 'https://leafsalon.web.app').trim().replace(/\/$/, '')
+const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL
+const resolvedVercel = vercelUrl ? (vercelUrl.startsWith('http') ? vercelUrl : `https://${vercelUrl}`) : null
+const SITE = (process.env.SITE_URL || fromEnv || resolvedVercel || 'https://leafsalon.web.app').trim().replace(/\/$/, '')
 
 // Keep in sync with src/data/products.js ids (shop product pages).
 const productIds = [...readFileSync(resolve(root, 'src/data/products.js'), 'utf8').matchAll(/^\s+id: '([a-z0-9-]+)'/gm)].map((m) => m[1])

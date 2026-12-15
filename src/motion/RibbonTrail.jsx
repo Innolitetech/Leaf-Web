@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { gsap } from './gsap.js'
 import { prefersReducedMotion } from './SmoothScroll.jsx'
 
@@ -7,66 +7,59 @@ const BACK = [11, 64, 53]
 const EDGE = [201, 164, 92]
 
 /**
- * Ribbon Trail cursor — an original implementation inspired by the ReactBits Pro
- * "Ribbon Trail" idea. A spring-chained ribbon follows the pointer and twists
- * along its length: the front face is champagne gold, the back face is emerald.
- * Disabled for touch pointers and reduced motion.
+ * Ribbon Trail cursor — champagne silk ribbon following fine desktop pointers.
+ * Completely unmounted on touch/coarse devices and reduced motion, and pauses
+ * its ticker loop automatically whenever the pointer is idle (0% idle CPU/GPU).
  */
 export default function RibbonTrail({
-  points = 34,
-  width = 16,
-  twist = 2.4,
+  points = 28,
+  width = 12,
+  twist = 2.2,
   front = FRONT,
   back = BACK,
   edge = EDGE,
 }) {
+  const [enabled] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      !prefersReducedMotion() &&
+      window.matchMedia('(pointer: fine)').matches,
+  )
   const canvasRef = useRef(null)
   const dotRef = useRef(null)
 
   useEffect(() => {
-    if (prefersReducedMotion() || !window.matchMedia('(pointer: fine)').matches) return
+    if (!enabled) return
     const canvas = canvasRef.current
+    const dot = dotRef.current
+    if (!canvas || !dot) return
     const ctx = canvas.getContext('2d')
-    let dpr = Math.min(window.devicePixelRatio || 1, 2)
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+    let vw = window.innerWidth
+    let vh = window.innerHeight
+
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2)
-      canvas.width = innerWidth * dpr
-      canvas.height = innerHeight * dpr
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+      vw = window.innerWidth
+      vh = window.innerHeight
+      canvas.width = Math.round(vw * dpr)
+      canvas.height = Math.round(vh * dpr)
     }
     resize()
-    window.addEventListener('resize', resize)
+    window.addEventListener('resize', resize, { passive: true })
 
-    const mouse = { x: innerWidth / 2, y: innerHeight / 2, active: false }
+    const mouse = { x: vw / 2, y: vh / 2, active: false }
     const chain = Array.from({ length: points }, () => ({ x: mouse.x, y: mouse.y }))
     let energy = 0
     let phase = 0
-    const dot = dotRef.current
-    const setDotX = gsap.quickTo(dot, 'x', { duration: 0.15, ease: 'power3' })
-    const setDotY = gsap.quickTo(dot, 'y', { duration: 0.15, ease: 'power3' })
+    let running = false
+    let dirty = false
 
-    const onMove = (e) => {
-      if (!mouse.active) chain.forEach((p) => ((p.x = e.clientX), (p.y = e.clientY)))
-      mouse.x = e.clientX
-      mouse.y = e.clientY
-      mouse.active = true
-      setDotX(e.clientX)
-      setDotY(e.clientY)
-      dot.style.opacity = 1
-    }
-    const onLeave = () => {
-      mouse.active = false
-      dot.style.opacity = 0
-    }
-    const onOver = (e) => {
-      const hot = e.target.closest('a,button,[role="button"],input,select,textarea,label,.flex-carousel')
-      dot.classList.toggle('is-hot', Boolean(hot))
-    }
-    window.addEventListener('pointermove', onMove, { passive: true })
-    document.addEventListener('pointerleave', onLeave)
-    document.addEventListener('pointerover', onOver)
+    const setDotX = gsap.quickTo(dot, 'x', { duration: 0.14, ease: 'power3.out' })
+    const setDotY = gsap.quickTo(dot, 'y', { duration: 0.14, ease: 'power3.out' })
 
     const tick = () => {
-      // head follows the pointer, every link follows the one before it
+      if (document.hidden) return
       chain[0].x += (mouse.x - chain[0].x) * 0.42
       chain[0].y += (mouse.y - chain[0].y) * 0.42
       let travelled = 0
@@ -79,12 +72,22 @@ export default function RibbonTrail({
         b.x = nx
         b.y = ny
       }
-      energy += (Math.min(1, travelled / 260) - energy) * 0.12
-      phase += 0.035 + energy * 0.08
+      energy += (Math.min(1, travelled / 280) - energy) * 0.12
+      phase += 0.032 + energy * 0.075
+
+      if (energy < 0.004) {
+        if (dirty) {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+          ctx.clearRect(0, 0, vw, vh)
+          dirty = false
+        }
+        stop()
+        return
+      }
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      ctx.clearRect(0, 0, innerWidth, innerHeight)
-      if (energy < 0.004) return
+      ctx.clearRect(0, 0, vw, vh)
+      dirty = true
 
       for (let i = 0; i < chain.length - 1; i++) {
         const p = chain[i]
@@ -105,8 +108,8 @@ export default function RibbonTrail({
         const ox1 = -dy * w1 * tw1
         const oy1 = dx * w1 * tw1
         const c = tw0 >= 0 ? front : back
-        const light = 0.55 + 0.45 * Math.abs(tw0)
-        const alpha = (1 - t0) * 0.92
+        const light = 0.58 + 0.42 * Math.abs(tw0)
+        const alpha = (1 - t0) * 0.78
         ctx.beginPath()
         ctx.moveTo(p.x + ox0, p.y + oy0)
         ctx.lineTo(n.x + ox1, n.y + oy1)
@@ -115,8 +118,7 @@ export default function RibbonTrail({
         ctx.closePath()
         ctx.fillStyle = `rgba(${(c[0] * light) | 0},${(c[1] * light) | 0},${(c[2] * light) | 0},${alpha})`
         ctx.fill()
-        // fine gold hem on both edges
-        ctx.strokeStyle = `rgba(${edge[0]},${edge[1]},${edge[2]},${alpha * 0.55})`
+        ctx.strokeStyle = `rgba(${edge[0]},${edge[1]},${edge[2]},${alpha * 0.45})`
         ctx.lineWidth = 0.75
         ctx.beginPath()
         ctx.moveTo(p.x + ox0, p.y + oy0)
@@ -126,18 +128,56 @@ export default function RibbonTrail({
         ctx.stroke()
       }
     }
-    gsap.ticker.add(tick)
-    document.documentElement.classList.add('has-ribbon-cursor')
-    return () => {
+
+    const start = () => {
+      if (running) return
+      running = true
+      gsap.ticker.add(tick)
+    }
+    const stop = () => {
+      if (!running) return
+      running = false
       gsap.ticker.remove(tick)
+    }
+
+    const onMove = (e) => {
+      if (!mouse.active) {
+        chain.forEach((p) => {
+          p.x = e.clientX
+          p.y = e.clientY
+        })
+      }
+      mouse.x = e.clientX
+      mouse.y = e.clientY
+      mouse.active = true
+      setDotX(e.clientX)
+      setDotY(e.clientY)
+      dot.style.opacity = '1'
+      start()
+    }
+    const onLeave = () => {
+      mouse.active = false
+      dot.style.opacity = '0'
+    }
+    const onOver = (e) => {
+      const hot = e.target.closest?.('a,button,[role="button"],input,select,textarea,label,.flex-carousel')
+      dot.classList.toggle('is-hot', Boolean(hot))
+    }
+
+    window.addEventListener('pointermove', onMove, { passive: true })
+    document.addEventListener('pointerleave', onLeave)
+    document.addEventListener('pointerover', onOver)
+
+    return () => {
+      stop()
       window.removeEventListener('resize', resize)
       window.removeEventListener('pointermove', onMove)
       document.removeEventListener('pointerleave', onLeave)
       document.removeEventListener('pointerover', onOver)
-      document.documentElement.classList.remove('has-ribbon-cursor')
     }
-  }, [points, width, twist, front, back, edge])
+  }, [enabled, points, width, twist, front, back, edge])
 
+  if (!enabled) return null
   return (
     <>
       <canvas ref={canvasRef} className="ribbon-trail" aria-hidden="true" />

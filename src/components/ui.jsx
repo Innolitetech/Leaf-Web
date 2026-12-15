@@ -28,10 +28,11 @@ export function useSeo({ title, description, path, noindex = false }) {
   }, [title, description, path, noindex])
 }
 
+/** Restrained editorial section label (no uppercase shout or sparkle chrome). */
 export function Eyebrow({ children, light = false }) {
   return (
     <p className={`eyebrow ${light ? 'eyebrow--light' : ''}`}>
-      <span className="eyebrow__star" aria-hidden="true">✦</span>
+      <span className="eyebrow__rule" aria-hidden="true" />
       {children}
     </p>
   )
@@ -39,7 +40,7 @@ export function Eyebrow({ children, light = false }) {
 
 export function ProductMedia({ product, className = '' }) {
   return product.image ? (
-    <img className={`product-photo ${className}`} src={product.image} alt={product.name} loading="lazy" />
+    <img className={`product-photo ${className}`} src={product.image} alt={product.name} loading="lazy" decoding="async" />
   ) : (
     <ProductArt art={product.art} name={product.name} size={product.size} className={className} />
   )
@@ -50,14 +51,6 @@ export function StatusPill({ status }) {
   return <span className={`status status--${s.tone}`}>{s.label}</span>
 }
 
-export function DemoBanner({ children }) {
-  return (
-    <p className="demo-note">
-      <span aria-hidden="true">◌</span> {children}
-    </p>
-  )
-}
-
 export function ArrowLink({ to, children, light = false, ...rest }) {
   const cls = `arrow-link ${light ? 'arrow-link--light' : ''}`
   return to?.startsWith('http') ? (
@@ -66,7 +59,7 @@ export function ArrowLink({ to, children, light = false, ...rest }) {
     </a>
   ) : (
     <Link className={cls} to={to} {...rest}>
-      {children} <span aria-hidden="true">→</span>
+      {children}
     </Link>
   )
 }
@@ -82,5 +75,5 @@ export function Field({ label, children, hint }) {
 }
 
 export function Spinner() {
-  return <span className="spinner" aria-label="Loading" />
+  return <span className="spinner" role="status" aria-label="Loading" />
 }

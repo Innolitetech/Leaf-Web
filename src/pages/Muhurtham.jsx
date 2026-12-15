@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import BorderTrail from '../components/BorderTrail.jsx'
 import { usePageMotion } from '../motion/reveal.jsx'
 import { Eyebrow, Spinner, useSeo } from '../components/ui.jsx'
 import { useMuhurtham } from '../lib/store.jsx'
@@ -9,7 +8,11 @@ const WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const key = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 export default function Muhurtham() {
-  useSeo({ title: 'Muhurtham calendar', description: 'Auspicious Muhurtham dates approved by Leaf Professional Salon & Spa, Madurai — for planning bridal and groom makeovers.', path: '/muhurtham' })
+  useSeo({
+    title: 'Muhurtham calendar',
+    description: 'Auspicious Muhurtham dates published by Leaf Professional Salon & Spa, Madurai — for planning bridal and groom makeovers.',
+    path: '/muhurtham',
+  })
   const dates = useMuhurtham()
   const [cursor, setCursor] = useState(() => {
     const n = new Date()
@@ -41,20 +44,23 @@ export default function Muhurtham() {
         <div className="container split-head">
           <div>
             <Eyebrow light>Muhurtham calendar</Eyebrow>
-            <h1 className="display display--xl display--light" data-split>Auspicious dates, <em>approved by Leaf.</em></h1>
+            <h1 className="display display--xl display--light" data-split>
+              Auspicious dates for the season.
+            </h1>
           </div>
-          <p className="lede lede--light" data-reveal>Planning a wedding, engagement or reception? These are the Muhurtham dates Leaf has published for the season. The calendar is for reference — appointment booking isn’t open online yet.</p>
+          <p className="lede lede--light" data-reveal>
+            Planning a wedding, engagement or reception? Browse the Muhurtham dates published by Leaf for reference, then send an enquiry for your bridal or groom makeover.
+          </p>
         </div>
       </section>
 
       <section className="section section--ivory">
         <div className="container cal-wrap">
           <div className="window window--form cal" data-reveal>
-            <BorderTrail size={130} duration={10} />
             <header className="cal__head">
-              <button onClick={() => shift(-1)} aria-label="Previous month">←</button>
+              <button type="button" onClick={() => shift(-1)} aria-label="Previous month">←</button>
               <h2 aria-live="polite">{month}</h2>
-              <button onClick={() => shift(1)} aria-label="Next month">→</button>
+              <button type="button" onClick={() => shift(1)} aria-label="Next month">→</button>
             </header>
             {!dates ? (
               <div className="page-loading"><Spinner /></div>
@@ -67,6 +73,7 @@ export default function Muhurtham() {
                   const out = d.getMonth() !== cursor.getMonth()
                   return (
                     <button
+                      type="button"
                       key={k}
                       role="gridcell"
                       className={`cal__day ${out ? 'is-out' : ''} ${m ? 'is-muhurtham' : ''} ${k === today ? 'is-today' : ''} ${picked === k ? 'is-picked' : ''}`}
@@ -75,35 +82,44 @@ export default function Muhurtham() {
                       tabIndex={m ? 0 : -1}
                     >
                       <span>{d.getDate()}</span>
-                      {m && <i aria-hidden="true">✦</i>}
+                      {m && <span className="cal__dot" aria-hidden="true" />}
                     </button>
                   )
                 })}
               </div>
             )}
-            <p className="cal__legend"><i>✦</i> Leaf-approved Muhurtham date</p>
+            <p className="cal__legend"><span className="cal__legend-dot" aria-hidden="true" /> Leaf-published Muhurtham date</p>
           </div>
 
           <aside className="cal-side">
-            <h2 className="display display--sm">{inMonth.length ? `${inMonth.length} date${inMonth.length > 1 ? 's' : ''} in ${cursor.toLocaleDateString('en-IN', { month: 'long' })}` : 'Upcoming dates'}</h2>
+            <h2 className="display display--sm">
+              {inMonth.length ? `${inMonth.length} date${inMonth.length > 1 ? 's' : ''} in ${cursor.toLocaleDateString('en-IN', { month: 'long' })}` : 'Upcoming dates'}
+            </h2>
             <ul className="cal-list">
               {(inMonth.length ? inMonth : upcoming.slice(0, 6)).map((d) => {
                 const dt = new Date(d.date + 'T00:00:00')
                 return (
-                  <li key={d.id} className={picked === d.date ? 'is-picked' : ''} onClick={() => setPicked(d.date)}>
-                    <span className="cal-list__day">{dt.getDate()}<small>{dt.toLocaleDateString('en-IN', { month: 'short' })}</small></span>
-                    <span>
-                      <strong>{dt.toLocaleDateString('en-IN', { weekday: 'long' })} · {d.label}</strong>
-                      {d.note && <small>{d.note}</small>}
-                    </span>
+                  <li key={d.id} className={picked === d.date ? 'is-picked' : ''}>
+                    <button type="button" className="cal-list__btn" onClick={() => setPicked(d.date)}>
+                      <span className="cal-list__day">
+                        {dt.getDate()}
+                        <small>{dt.toLocaleDateString('en-IN', { month: 'short' })}</small>
+                      </span>
+                      <span className="cal-list__info">
+                        <strong>{dt.toLocaleDateString('en-IN', { weekday: 'long' })} · {d.label}</strong>
+                        {d.note && <small>{d.note}</small>}
+                      </span>
+                    </button>
                   </li>
                 )
               })}
-              {dates && !upcoming.length && <li className="cal-list__empty">Leaf will publish the next set of dates soon.</li>}
+              {dates && !upcoming.length && <li className="cal-list__empty">Upcoming dates will be published here soon.</li>}
             </ul>
             <div className="window window--dark cal-cta">
-              <p>Found your date? Talk to Leaf about bridal and groom makeovers for it.</p>
-              <Link className="btn btn--gold" to={`/contact?service=Bridal%20%26%20Groom${picked ? `&date=${picked}` : ''}`}>Enquire for this date</Link>
+              <p>Found your date? Send an enquiry so our bridal and groom team can reserve time for a consultation.</p>
+              <Link className="btn btn--gold" to={`/contact?service=Bridal%20%26%20Groom${picked ? `&date=${picked}` : ''}`}>
+                Enquire for this date
+              </Link>
             </div>
           </aside>
         </div>

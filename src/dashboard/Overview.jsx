@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
-import BorderTrail from '../components/BorderTrail.jsx'
-import { Spinner, StatusPill } from '../components/ui.jsx'
+import { Eyebrow, Spinner, StatusPill } from '../components/ui.jsx'
 import { inr } from '../data/products.js'
 import { can, roleInfo } from '../data/roles.js'
 import { fmtDate } from '../lib/orderUtils.js'
@@ -38,16 +37,15 @@ export default function Overview({ orders }) {
     <div className="dash-page">
       <div className="dash-hello">
         <div>
-          <p className="eyebrow"><span className="eyebrow__star">✦</span>{info.portal}</p>
+          <Eyebrow>{info.portal}</Eyebrow>
           <h1>Good to see you, {(user.name || '').split(' ')[0] || info.label}.</h1>
           <p className="muted">{info.summary}</p>
         </div>
       </div>
 
       <ul className="kpis">
-        {kpis.map(([label, value, hint], i) => (
+        {kpis.map(([label, value, hint]) => (
           <li key={label} className="kpi">
-            {i === 0 && <BorderTrail size={90} duration={6} />}
             <span>{label}</span>
             <strong>{value}</strong>
             <small>{hint}</small>
@@ -59,7 +57,7 @@ export default function Overview({ orders }) {
         <section className="dash-card">
           <header>
             <h2>{role === 'packer' ? 'Your packing queue' : 'Needs your attention'}</h2>
-            <Link to="/dashboard/orders" className="link-btn">All orders →</Link>
+            <Link to="/dashboard/orders" className="link-btn">All orders</Link>
           </header>
           {focus.length === 0 ? (
             <p className="muted dash-empty">{role === 'packer' ? 'Nothing to pack right now.' : 'No new order requests. New ones appear here instantly.'}</p>

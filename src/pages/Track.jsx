@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import BorderTrail from '../components/BorderTrail.jsx'
 import OrderTimeline from '../components/OrderTimeline.jsx'
 import { Eyebrow, Field, StatusPill, useSeo } from '../components/ui.jsx'
 import { inr } from '../data/products.js'
@@ -33,14 +32,21 @@ export default function Track() {
         <div className="container track">
           <div>
             <Eyebrow>Order tracking</Eyebrow>
-            <h1 className="display display--xl">Where’s my <em>order?</em></h1>
-            <p className="lede">Enter the order code from your confirmation (it starts with LEAF-) and the WhatsApp number you ordered with. You can also message <strong>STATUS LEAF-XXXX</strong> to Leaf’s WhatsApp line.</p>
+            <h1 className="display display--xl">Track your order.</h1>
+            <p className="lede">
+              Enter the order code from your confirmation (starting with LEAF-) and the WhatsApp number used when ordering. You can also reply <strong>STATUS LEAF-XXXX</strong> on WhatsApp.
+            </p>
           </div>
           <form className="window window--dark track__form" onSubmit={submit}>
-            <BorderTrail size={120} duration={8} />
-            <Field label="Order code"><input required value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="LEAF-XXXXXXX" /></Field>
-            <Field label="Phone number"><input required type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="10-digit mobile number" /></Field>
-            <button className="btn btn--gold btn--block" disabled={busy}>{busy ? 'Checking…' : 'Track order'}</button>
+            <Field label="Order code">
+              <input required value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="LEAF-XXXXXXX" />
+            </Field>
+            <Field label="Phone number">
+              <input required type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="10-digit mobile number" />
+            </Field>
+            <button type="submit" className="btn btn--gold btn--block" disabled={busy}>
+              {busy ? 'Checking…' : 'Check order status'}
+            </button>
             {err && <p className="form-error" role="alert">{err}</p>}
           </form>
         </div>

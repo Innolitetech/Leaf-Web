@@ -1,76 +1,102 @@
 import { Link } from 'react-router-dom'
-import Glare from '../components/Glare.jsx'
 import RibbonType from '../motion/RibbonType.jsx'
 import { usePageMotion } from '../motion/reveal.jsx'
 import { ArrowLink, Eyebrow, useSeo } from '../components/ui.jsx'
-import { brand, img, pillars, testimonials, testimonialLabel } from '../data/site.js'
+import { brand, img } from '../data/site.js'
+
+const values = [
+  {
+    title: 'Calm by design',
+    copy: 'A quiet studio rhythm where appointments are unhurried and consultations come before scissors, colour or makeup.',
+  },
+  {
+    title: 'Craft for Madurai’s climate',
+    copy: 'Treatments, hair care and long-wear bridal finishes selected to stay fresh, light and comfortable through South Indian heat and long celebrations.',
+  },
+  {
+    title: 'Continuity beyond the chair',
+    copy: 'Salon services pair naturally with practical home-care rituals and a future learning space through Leaf Academy.',
+  },
+]
 
 export default function About() {
-  useSeo({ title: 'About Leaf', description: 'Leaf Professional Salon & Spa — a premium Madurai salon where beauty, wellness and professional learning meet in one calm, welcoming destination.', path: '/about' })
+  useSeo({
+    title: 'About Leaf',
+    description: 'Leaf Professional Salon & Spa — a calm Madurai salon where hair, skin, spa, bridal artistry and learning come together.',
+    path: '/about',
+  })
   const page = usePageMotion()
   return (
     <div ref={page} className="page page--about">
       <section className="page-hero page-hero--ivory">
         <div className="container page-hero__grid">
           <div>
-            <Eyebrow>The Leaf Experience</Eyebrow>
-            <h1 className="display display--xl" data-split>Beauty, care <em>&amp; confidence.</em></h1>
+            <Eyebrow>About Leaf</Eyebrow>
+            <h1 className="display display--xl" data-split>
+              A quiet studio for craft and care.
+            </h1>
             <p className="lede" data-reveal>
-              At Leaf Professional Salon &amp; Spa, beauty is more than a service. It is an experience built around care, comfort and professional attention. From everyday grooming to special occasion makeovers, Leaf brings together beauty and wellness in one welcoming space.
+              Leaf Professional Salon &amp; Spa brings together hair styling, restorative treatments, skin care, spa rituals and occasion makeovers in one welcoming Madurai space.
             </p>
-            <p className="stamp" data-reveal>Hair · Skin · Spa<br />Beauty · Learning</p>
+            <div className="btn-row" data-reveal>
+              <Link className="btn btn--emerald" to="/services">Explore services</Link>
+              <ArrowLink to="/contact">Get in touch</ArrowLink>
+            </div>
           </div>
           <div className="page-hero__collage">
-            <div className="frame frame--arch collage__a" data-reveal="clip"><img src={img.luxInterior} alt="Salon interior" /></div>
-            <div className="frame collage__b" data-reveal="clip"><img src={img.team} alt="Stylists at work" /></div>
-          </div>
-        </div>
-      </section>
-
-      <RibbonType text="Grounded ✦ Artful ✦ Attentive ✦ Where beauty meets nature ✦" variant="ivory" tilt={-2} />
-
-      <section className="section section--ivory">
-        <div className="container difference__grid">
-          <div className="difference__head">
-            <Eyebrow>Why Leaf</Eyebrow>
-            <h2 className="display" data-split>The Leaf <em>difference.</em></h2>
-            <p className="lede" data-reveal>Professional care, personal attention and a little more room to feel at ease.</p>
-          </div>
-          <ol className="pillars">
-            {pillars.map((p) => (
-              <li key={p.number} className="pillar" data-reveal>
-                <span className="pillar__num">{p.number}</span>
-                <h3>{p.title}</h3>
-                <p>{p.copy}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="section section--forest">
-        <div className="container two-up">
-          <div className="two-up__media"><Glare><img src={img.interiorChairs} alt="Styling stations at a salon" loading="lazy" /></Glare></div>
-          <div>
-            <Eyebrow light>Where to find us</Eyebrow>
-            <h2 className="display display--light" data-split>A calm destination <em>in Madurai.</em></h2>
-            <p className="lede lede--light" data-reveal>Leaf Professional Salon &amp; Spa is in {brand.location}. The full address, phone number and opening hours will be shared here once confirmed.</p>
-            <div className="btn-row" data-reveal>
-              <Link className="btn btn--gold" to="/contact">Contact Leaf</Link>
-              <ArrowLink to={brand.instagram} light>{brand.instagramHandle}</ArrowLink>
+            <div className="frame frame--arch collage__a" data-reveal="clip">
+              <img src={img.luxInterior} alt="Salon sanctuary interior" decoding="async" />
+            </div>
+            <div className="frame collage__b" data-reveal="clip">
+              <img src={img.team} alt="Stylists working attentively with a guest" decoding="async" />
             </div>
           </div>
         </div>
       </section>
 
-      <section className="section section--champagne quotes">
-        <div className="container">
-          <Eyebrow>Words of appreciation</Eyebrow>
-          <ul className="quotes__list">
-            {testimonials.map((q, i) => (
-              <li key={i} data-reveal><blockquote>“{q}”</blockquote><small>{testimonialLabel}</small></li>
+      <RibbonType text="Grounded   /   Artful   /   Attentive   /   Where beauty meets nature   /" variant="ivory" tilt={-2} />
+
+      <section className="section section--ivory" aria-labelledby="about-guide-title">
+        <div className="container difference__grid">
+          <div className="difference__head">
+            <Eyebrow>Our approach</Eyebrow>
+            <h2 id="about-guide-title" className="display" data-split>
+              Built around how you want to feel.
+            </h2>
+            <p className="lede" data-reveal>
+              Whether you are visiting for a routine haircut or preparing for a wedding morning, the experience stays personal and unhurried.
+            </p>
+          </div>
+          <ul className="pillars pillars--stack">
+            {values.map((v) => (
+              <li key={v.title} className="pillar" data-reveal>
+                <h3>{v.title}</h3>
+                <p>{v.copy}</p>
+              </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      <section className="section section--forest" aria-labelledby="about-space-title">
+        <div className="container two-up">
+          <div className="two-up__media" data-reveal="clip">
+            <img src={img.interiorChairs} alt="Quiet styling stations inside Leaf" loading="lazy" decoding="async" />
+          </div>
+          <div>
+            <Eyebrow light>Madurai, Tamil Nadu</Eyebrow>
+            <h2 id="about-space-title" className="display display--light" data-split>
+              Visit Leaf in Madurai.
+            </h2>
+            <p className="lede lede--light" data-reveal>
+              Reach out on WhatsApp for directions, opening hours or a consultation with our stylists. You can also explore our home-care essentials or register interest in Leaf Academy.
+            </p>
+            <div className="btn-row" data-reveal>
+              <Link className="btn btn--gold" to="/contact">Contact Leaf</Link>
+              <Link className="btn btn--ghost" to="/academy">Leaf Academy</Link>
+              <ArrowLink to={brand.instagram} light>{brand.instagramHandle}</ArrowLink>
+            </div>
+          </div>
         </div>
       </section>
     </div>

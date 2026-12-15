@@ -2,47 +2,60 @@ import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { gsap, useGSAP } from '../motion/gsap.js'
 import { usePageMotion } from '../motion/reveal.jsx'
+import { isCoarsePointer, prefersReducedMotion } from '../motion/SmoothScroll.jsx'
 import RibbonType from '../motion/RibbonType.jsx'
-import Glare from '../components/Glare.jsx'
-import BorderTrail from '../components/BorderTrail.jsx'
 import { Eyebrow, useSeo } from '../components/ui.jsx'
 import { img, occasions } from '../data/site.js'
 
 const occasionImages = [img.bridal, img.brushes, img.colour, img.facial, img.manicure, img.barber]
 
-/** Occasion list with a cursor-following image preview (desktop). */
+/** Occasion list with a cursor-following image preview on desktop fine pointers. */
 function OccasionHover() {
   const root = useRef(null)
   const [active, setActive] = useState(0)
   useGSAP(
     () => {
-      const preview = root.current.querySelector('.occ-preview')
-      const xTo = gsap.quickTo(preview, 'x', { duration: 0.6, ease: 'power3' })
-      const yTo = gsap.quickTo(preview, 'y', { duration: 0.6, ease: 'power3' })
-      const move = (e) => {
-        const b = root.current.getBoundingClientRect()
-        xTo(e.clientX - b.left)
-        yTo(e.clientY - b.top)
+      if (prefersReducedMotion() || isCoarsePointer()) return
+      const el = root.current
+      const preview = el?.querySelector('.occ-preview')
+      if (!preview) return
+      const xTo = gsap.quickTo(preview, 'x', { duration: 0.5, ease: 'power3.out' })
+      const yTo = gsap.quickTo(preview, 'y', { duration: 0.5, ease: 'power3.out' })
+      let rect = el.getBoundingClientRect()
+      const sync = () => {
+        rect = el.getBoundingClientRect()
       }
-      root.current.addEventListener('pointermove', move)
-      return () => root.current?.removeEventListener('pointermove', move)
+      const ro = new ResizeObserver(sync)
+      ro.observe(el)
+      const move = (e) => {
+        xTo(e.clientX - rect.left)
+        yTo(e.clientY - rect.top)
+      }
+      el.addEventListener('pointerenter', sync)
+      el.addEventListener('pointermove', move, { passive: true })
+      return () => {
+        ro.disconnect()
+        el.removeEventListener('pointerenter', sync)
+        el.removeEventListener('pointermove', move)
+      }
     },
     { scope: root },
   )
   return (
     <div className="occ" ref={root}>
-      <ol className="occ__list">
+      <ul className="occ__list">
         {occasions.map((o, i) => (
           <li key={o} onPointerEnter={() => setActive(i)} data-reveal>
-            <span className="occ__num">{String(i + 1).padStart(2, '0')}</span>
             <span className="occ__name">{o}</span>
-            <Link to={`/contact?service=${encodeURIComponent(o)}`} className="occ__cta">Enquire →</Link>
+            <Link to={`/contact?service=${encodeURIComponent(o)}`} className="occ__cta">
+              Enquire
+            </Link>
           </li>
         ))}
-      </ol>
+      </ul>
       <div className="occ-preview" aria-hidden="true">
         {occasionImages.map((src, i) => (
-          <img key={i} src={src} alt="" className={i === active ? 'is-active' : ''} loading="lazy" />
+          <img key={i} src={src} alt="" className={i === active ? 'is-active' : ''} loading="lazy" decoding="async" />
         ))}
       </div>
     </div>
@@ -50,19 +63,23 @@ function OccasionHover() {
 }
 
 export default function Bridal() {
-  useSeo({ title: 'Bridal & Groom', description: 'Bridal, reception, engagement and baby shower makeup, saree draping & pre-pleating and groom makeovers at Leaf Professional Salon & Spa, Madurai.', path: '/bridal' })
+  useSeo({
+    title: 'Bridal & Groom',
+    description: 'Bridal, reception, engagement and baby shower makeup, saree draping & pre-pleating and groom makeovers at Leaf Professional Salon & Spa, Madurai.',
+    path: '/bridal',
+  })
   const page = usePageMotion()
   return (
     <div ref={page} className="page page--bridal">
       <section className="page-hero page-hero--forest">
         <div className="container page-hero__grid">
           <div>
-            <Eyebrow light>For your important days</Eyebrow>
+            <Eyebrow light>Bridal &amp; groom</Eyebrow>
             <h1 className="display display--xl display--light" data-split>
-              Your special day, <em>beautifully remembered.</em>
+              Your special day, thoughtfully prepared.
             </h1>
             <p className="lede lede--light" data-reveal>
-              From bridal and reception makeup to elegant groom grooming, Leaf offers beauty and styling services for life’s special occasions.
+              From traditional bridal and reception makeup to refined groom grooming, Leaf brings calm, attentive artistry to life’s milestone celebrations.
             </p>
             <div className="btn-row" data-reveal>
               <Link to="/contact?service=Bridal%20%26%20Groom" className="btn btn--gold">Enquire about makeovers</Link>
@@ -71,12 +88,11 @@ export default function Bridal() {
           </div>
           <div className="page-hero__collage">
             <div className="frame frame--arch collage__a" data-reveal="clip">
-              <img src={img.bridal} alt="Bridal details" />
+              <img src={img.bridal} alt="Bridal preparation details" decoding="async" />
             </div>
             <div className="frame collage__b" data-reveal="clip">
-              <img src={img.barber} alt="Groom grooming" />
+              <img src={img.barber} alt="Groom grooming and styling" decoding="async" />
             </div>
-            <span className="tag collage__tag">Occasion edit</span>
           </div>
         </div>
       </section>
@@ -84,25 +100,28 @@ export default function Bridal() {
       <section className="section section--ivory" aria-labelledby="occ-title">
         <div className="container">
           <Eyebrow>Occasion services</Eyebrow>
-          <h2 id="occ-title" className="display" data-split>Six ways Leaf <em>gets you ready.</em></h2>
+          <h2 id="occ-title" className="display" data-split>
+            Tailored looks for every ceremony.
+          </h2>
           <OccasionHover />
         </div>
       </section>
 
-      <RibbonType text="Bridal ✦ Reception ✦ Engagement ✦ Baby shower ✦ Saree draping ✦ Groom ✦" variant="gold" tilt={3} />
+      <RibbonType text="Bridal   /   Reception   /   Engagement   /   Baby Shower   /   Saree Draping   /   Groom   /" variant="gold" tilt={2.5} />
 
       <section className="section section--forest" aria-labelledby="groom-title">
         <div className="container two-up">
           <div className="two-up__media">
-            <Glare>
-              <img src={img.beard} alt="A groom’s beard being shaped" loading="lazy" />
-            </Glare>
+            <img src={img.beard} alt="Groom beard sculpting and preparation" loading="lazy" decoding="async" />
           </div>
           <div className="window window--dark" data-reveal>
-            <BorderTrail size={120} duration={8} />
             <Eyebrow light>Groom makeovers</Eyebrow>
-            <h2 id="groom-title" className="display display--sm display--light">Refined grooming <em>for your important days.</em></h2>
-            <p className="lede lede--light">Groom makeovers and grooming designed to feel confident, polished and natural.</p>
+            <h2 id="groom-title" className="display display--sm display--light">
+              Refined grooming for your important days.
+            </h2>
+            <p className="lede lede--light">
+              Clean haircuts, beard detailing, skin preparation and finishing designed to feel natural and confident under ceremony lighting.
+            </p>
             <Link className="btn btn--gold" to="/contact?service=Groom%20makeovers">Plan a groom makeover</Link>
           </div>
         </div>

@@ -1,6 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { Eyebrow, ProductMedia, useSeo } from '../components/ui.jsx'
-import BorderTrail from '../components/BorderTrail.jsx'
 import { inr } from '../data/products.js'
 import { useAuth, useCart } from '../lib/store.jsx'
 
@@ -15,10 +14,10 @@ export default function Cart() {
       <section className="section section--ivory section--first">
         <div className="container">
           <Eyebrow>Your bag</Eyebrow>
-          <h1 className="display">{count ? <>Almost <em>yours.</em></> : <>Your bag is <em>empty.</em></>}</h1>
+          <h1 className="display">{count ? 'Ready to request.' : 'Your bag is empty.'}</h1>
           {!count ? (
             <div className="empty">
-              <p className="lede">Explore Leaf’s salon-care essentials and add a few favourites.</p>
+              <p className="lede">Explore Leaf’s salon-care essentials and add your favourites to request an order.</p>
               <Link className="btn btn--emerald" to="/shop">Browse the shop</Link>
             </div>
           ) : (
@@ -30,29 +29,34 @@ export default function Cart() {
                     <div className="cart-line__info">
                       <Link to={`/shop/${i.id}`}><strong>{i.name}</strong></Link>
                       <small>{i.size} · {inr(i.price)}</small>
-                      <button className="link-btn" onClick={() => remove(i.id)}>Remove</button>
+                      <button type="button" className="link-btn" onClick={() => remove(i.id)}>Remove</button>
                     </div>
                     <div className="qty qty--sm">
-                      <button onClick={() => setQty(i.id, i.qty - 1)} aria-label={`Decrease ${i.name}`}>−</button>
+                      <button type="button" onClick={() => setQty(i.id, i.qty - 1)} aria-label={`Decrease ${i.name}`}>−</button>
                       <span>{i.qty}</span>
-                      <button onClick={() => setQty(i.id, i.qty + 1)} aria-label={`Increase ${i.name}`}>+</button>
+                      <button type="button" onClick={() => setQty(i.id, i.qty + 1)} aria-label={`Increase ${i.name}`}>+</button>
                     </div>
                     <span className="cart-line__total">{inr(i.price * i.qty)}</span>
                   </li>
                 ))}
               </ul>
               <aside className="summary window window--dark">
-                <BorderTrail size={110} duration={8} />
                 <h2>Order summary</h2>
                 <dl>
                   <div><dt>Items</dt><dd>{count}</dd></div>
                   <div><dt>Subtotal</dt><dd>{inr(subtotal)}</dd></div>
                   <div><dt>Delivery</dt><dd>Confirmed on WhatsApp</dd></div>
                 </dl>
-                <button className="btn btn--gold btn--block btn--lg" onClick={() => nav(user ? '/checkout' : '/login', { state: { from: '/checkout' } })}>
+                <button
+                  type="button"
+                  className="btn btn--gold btn--block btn--lg"
+                  onClick={() => nav(user ? '/checkout' : '/login/user', { state: { from: '/checkout' } })}
+                >
                   {user ? 'Continue to order request' : 'Sign in to order'}
                 </button>
-                <p className="summary__fine">No payment is taken online. Leaf confirms availability, delivery charges and payment with you on WhatsApp.</p>
+                <p className="summary__fine">
+                  No payment is taken online. Leaf confirms availability, delivery charges and payment with you on WhatsApp.
+                </p>
               </aside>
             </div>
           )}

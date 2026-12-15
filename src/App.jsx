@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider, CartProvider, ToastProvider, useAuth } from './lib/store.jsx'
 import { SmoothScroll } from './motion/SmoothScroll.jsx'
@@ -28,7 +28,7 @@ const Dashboard = lazy(() => import('./dashboard/Dashboard.jsx'))
 const NotFound = lazy(() => import('./pages/NotFound.jsx'))
 
 const Loading = () => (
-  <div className="page-loading">
+  <div className="page-loading page-loading--full">
     <Spinner />
   </div>
 )
@@ -51,31 +51,29 @@ export default function App() {
           <SmoothScroll>
             <LogoLoader />
             <RibbonTrail />
-            <Suspense fallback={<Loading />}>
-              <Routes>
-                <Route element={<Layout />}>
-                  <Route index element={<Home />} />
-                  <Route path="services" element={<Services />} />
-                  <Route path="bridal" element={<Bridal />} />
-                  <Route path="gallery" element={<Gallery />} />
-                  <Route path="shop" element={<Shop />} />
-                  <Route path="shop/:id" element={<Product />} />
-                  <Route path="cart" element={<Cart />} />
-                  <Route path="checkout" element={<RequireAuth><Checkout /></RequireAuth>} />
-                  <Route path="order/:code" element={<RequireAuth><OrderPlaced /></RequireAuth>} />
-                  <Route path="track" element={<Track />} />
-                  <Route path="muhurtham" element={<Muhurtham />} />
-                  <Route path="academy" element={<Academy />} />
-                  <Route path="about" element={<About />} />
-                  <Route path="contact" element={<Contact />} />
-                  <Route path="login" element={<Login />} />
-                  <Route path="login/:role" element={<Login />} />
-                  <Route path="account" element={<RequireAuth><Account /></RequireAuth>} />
-                  <Route path="dashboard/*" element={<RequireAuth roles={STAFF_ROLES}><Dashboard /></RequireAuth>} />
-                  <Route path="*" element={<NotFound />} />
-                </Route>
-              </Routes>
-            </Suspense>
+            <Routes>
+              <Route element={<Layout />}>
+                <Route index element={<Home />} />
+                <Route path="services" element={<Services />} />
+                <Route path="bridal" element={<Bridal />} />
+                <Route path="gallery" element={<Gallery />} />
+                <Route path="shop" element={<Shop />} />
+                <Route path="shop/:id" element={<Product />} />
+                <Route path="cart" element={<Cart />} />
+                <Route path="checkout" element={<RequireAuth><Checkout /></RequireAuth>} />
+                <Route path="order/:code" element={<RequireAuth><OrderPlaced /></RequireAuth>} />
+                <Route path="track" element={<Track />} />
+                <Route path="muhurtham" element={<Muhurtham />} />
+                <Route path="academy" element={<Academy />} />
+                <Route path="about" element={<About />} />
+                <Route path="contact" element={<Contact />} />
+                <Route path="login" element={<Login />} />
+                <Route path="login/:role" element={<Login />} />
+                <Route path="account" element={<RequireAuth><Account /></RequireAuth>} />
+                <Route path="dashboard/*" element={<RequireAuth roles={STAFF_ROLES}><Dashboard /></RequireAuth>} />
+                <Route path="*" element={<NotFound />} />
+              </Route>
+            </Routes>
           </SmoothScroll>
         </CartProvider>
       </AuthProvider>

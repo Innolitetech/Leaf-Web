@@ -1,43 +1,66 @@
-/* ═══ Staff dashboard ═════════════════════════════════════ */
+/* ═══ Staff dashboard (code-split with Dashboard.jsx) ═════ */
 .dash {
   display: grid;
   grid-template-columns: 264px 1fr;
-  min-height: 100vh;
+  min-height: 100svh;
   background: var(--ivory);
+}
+.dash__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(3, 28, 24, 0.54);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
 }
 .dash__side {
   position: sticky;
   top: 0;
-  height: 100vh;
+  height: 100svh;
   display: flex;
   flex-direction: column;
-  gap: 28px;
-  padding: 24px 18px;
+  gap: 24px;
+  padding: calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
   background: var(--forest);
   color: var(--mist);
   border-right: 1px solid rgba(224, 201, 139, 0.12);
+  overflow-y: auto;
+}
+.dash__side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.dash__side-close {
+  display: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--line-dark);
+  color: var(--ivory);
+  font-size: 1.4rem;
 }
 .dash__brand {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 0 6px;
+  padding: 0 4px;
 }
 .dash__brand span {
   font-family: var(--serif);
-  font-size: 1.5rem;
+  font-size: 1.45rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   color: var(--gold-soft);
   line-height: 1;
 }
 .dash__brand small {
   display: block;
   font-family: var(--sans);
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: var(--mist);
   margin-top: 4px;
 }
@@ -45,14 +68,15 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 11px 14px;
-  border-radius: 14px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 12px;
   font-size: 0.92rem;
   font-weight: 500;
-  transition: background 0.25s, color 0.25s;
+  transition: background 0.2s, color 0.2s;
 }
 .dash__side nav a:hover {
-  background: rgba(247, 243, 234, 0.06);
+  background: rgba(247, 243, 234, 0.07);
   color: var(--ivory);
 }
 .dash__side nav a.active {
@@ -81,13 +105,13 @@
   display: grid;
   gap: 4px;
   padding: 16px;
-  border-radius: 18px;
+  border-radius: 16px;
   background: rgba(247, 243, 234, 0.05);
-  border: 1px solid rgba(247, 243, 234, 0.08);
+  border: 1px solid rgba(247, 243, 234, 0.1);
 }
 .dash__me strong {
   color: var(--ivory);
-  margin-top: 8px;
+  margin-top: 6px;
 }
 .dash__me small {
   font-size: 0.78rem;
@@ -97,24 +121,22 @@
   display: flex;
   justify-content: space-between;
   margin-top: 10px;
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 600;
   color: var(--gold-soft);
 }
 .dash__demo {
   margin-top: 8px;
   color: var(--gold-soft);
-  opacity: 0.8;
 }
 .role-chip {
   justify-self: start;
   display: inline-block;
   padding: 4px 10px;
   border-radius: 999px;
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 .role-chip--owner {
   background: var(--gold);
@@ -142,15 +164,15 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 16px clamp(20px, 3vw, 40px);
-  background: rgba(247, 243, 234, 0.9);
+  padding: calc(14px + env(safe-area-inset-top)) clamp(16px, 3vw, 40px) 14px;
+  background: rgba(247, 243, 234, 0.92);
   backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line-light);
 }
 .dash__crumb {
-  font-size: 0.74rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-size: 0.84rem;
+  font-weight: 600;
   color: var(--ink-meta);
 }
 .dash__live {
@@ -158,7 +180,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 600;
   color: var(--green);
 }
@@ -166,29 +188,20 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #2fa36b;
-  animation: pulse-green 2s infinite;
-}
-@keyframes pulse-green {
-  0% {
-    box-shadow: 0 0 0 0 rgba(47, 163, 107, 0.5);
-  }
-  70% {
-    box-shadow: 0 0 0 8px rgba(47, 163, 107, 0);
-  }
+  background: #238a59;
 }
 .dash__burger {
   display: none;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 12px;
   border: 1px solid var(--line-light);
-  font-size: 1.1rem;
+  font-size: 1.15rem;
 }
 .dash-page {
-  padding: clamp(24px, 3vw, 40px);
+  padding: clamp(20px, 3vw, 38px);
   display: grid;
-  gap: 24px;
+  gap: 22px;
 }
 .dash-hello {
   display: flex;
@@ -199,13 +212,13 @@
 }
 .dash-hello h1 {
   font-family: var(--serif);
-  font-size: clamp(2rem, 3.4vw, 2.8rem);
+  font-size: clamp(1.9rem, 3.4vw, 2.7rem);
   font-weight: 500;
-  line-height: 1;
+  line-height: 1.04;
   color: var(--forest);
 }
 .dash-hello .eyebrow {
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 .dash-hello .muted {
   margin-top: 8px;
@@ -227,9 +240,9 @@
   position: relative;
   display: grid;
   gap: 4px;
-  padding: 22px;
-  border-radius: 20px;
-  background: #fffdf8;
+  padding: 20px;
+  border-radius: 18px;
+  background: var(--surface);
   border: 1px solid var(--line-light);
 }
 .kpi:first-child {
@@ -238,23 +251,22 @@
   border-color: transparent;
 }
 .kpi span {
-  font-size: 0.72rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  opacity: 0.75;
+  font-size: 0.8rem;
+  font-weight: 600;
+  opacity: 0.82;
 }
 .kpi strong {
   font-family: var(--serif);
-  font-size: 3rem;
+  font-size: 2.7rem;
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.05;
 }
 .kpi:first-child strong {
   color: var(--gold-soft);
 }
 .kpi small {
-  font-size: 0.8rem;
-  opacity: 0.7;
+  font-size: 0.82rem;
+  opacity: 0.8;
 }
 .dash-cols {
   display: grid;
@@ -263,24 +275,26 @@
   align-items: start;
 }
 .dash-card {
-  padding: 24px;
-  border-radius: 22px;
-  background: #fffdf8;
+  padding: clamp(18px, 2.6vw, 24px);
+  border-radius: 20px;
+  background: var(--surface);
   border: 1px solid var(--line-light);
 }
 .dash-card--flush {
   padding: 0;
-  overflow: auto;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .dash-card > header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   margin-bottom: 16px;
 }
 .dash-card h2 {
   font-family: var(--serif);
-  font-size: 1.5rem;
+  font-size: 1.45rem;
   font-weight: 600;
   color: var(--forest);
 }
@@ -292,7 +306,7 @@ form.dash-card > .btn {
   background: var(--ivory-deep);
 }
 .dash-empty {
-  padding: 28px;
+  padding: 26px;
 }
 .mini-orders a {
   display: grid;
@@ -312,11 +326,13 @@ form.dash-card > .btn {
   display: flex;
   gap: 6px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
 .dash-tabs button {
   flex: none;
-  padding: 9px 14px;
+  min-height: 40px;
+  padding: 8px 14px;
   border-radius: 999px;
   border: 1px solid var(--line-light);
   font-size: 0.84rem;
@@ -324,8 +340,8 @@ form.dash-card > .btn {
 }
 .dash-tabs button span {
   margin-left: 6px;
-  font-size: 0.74rem;
-  opacity: 0.6;
+  font-size: 0.76rem;
+  opacity: 0.7;
 }
 .dash-tabs button.is-active {
   background: var(--emerald);
@@ -334,15 +350,15 @@ form.dash-card > .btn {
 }
 .orders-table {
   width: 100%;
+  min-width: 600px;
   border-collapse: collapse;
   font-size: 0.9rem;
 }
 .orders-table th {
   text-align: left;
   padding: 14px 16px;
-  font-size: 0.7rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 0.78rem;
+  font-weight: 600;
   color: var(--ink-meta);
   border-bottom: 1px solid var(--line-light);
   white-space: nowrap;
@@ -354,7 +370,7 @@ form.dash-card > .btn {
 }
 .orders-table td small {
   display: block;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   color: var(--ink-meta);
 }
 .orders-table tbody tr {
@@ -384,7 +400,7 @@ form.dash-card > .btn {
 }
 .inline-num {
   width: 96px;
-  min-height: 38px;
+  min-height: 40px;
   padding: 7px 10px;
   border-radius: 10px;
 }
@@ -415,8 +431,8 @@ form.dash-card > .btn {
   position: absolute;
   inset: 0;
   border-radius: 999px;
-  background: rgba(104, 118, 106, 0.35);
-  transition: background 0.3s;
+  background: rgba(79, 99, 91, 0.35);
+  transition: background 0.25s;
 }
 .switch span::after {
   content: '';
@@ -427,7 +443,7 @@ form.dash-card > .btn {
   height: 20px;
   border-radius: 50%;
   background: #fff;
-  transition: transform 0.35s var(--ease-spring);
+  transition: transform 0.3s var(--ease-spring);
 }
 .switch input:checked + span {
   background: var(--green);
@@ -440,11 +456,11 @@ form.dash-card > .btn {
   outline-offset: 2px;
 }
 .editor__preview {
-  width: 160px;
+  width: 150px;
   aspect-ratio: 4 / 5;
-  border-radius: 16px;
+  border-radius: 14px;
   overflow: hidden;
-  margin: 20px 0;
+  margin: 18px 0;
 }
 .team-group + .team-group {
   margin-top: 22px;
@@ -457,23 +473,25 @@ form.dash-card > .btn {
 }
 .team-group li {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   padding: 10px 0;
   border-bottom: 1px solid var(--line-light);
 }
 .team-group li small {
   display: block;
   color: var(--ink-meta);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
 }
 .team-group select {
+  min-height: 40px;
   padding: 7px 10px;
   border-radius: 10px;
   border: 1px solid var(--line-light);
-  background: #fffdf8;
-  font-size: 0.82rem;
+  background: var(--surface);
+  font-size: 0.86rem;
 }
 .steps-list {
   counter-reset: s;
@@ -484,7 +502,7 @@ form.dash-card > .btn {
 .steps-list li {
   counter-increment: s;
   position: relative;
-  padding-left: 36px;
+  padding-left: 34px;
 }
 .steps-list li::before {
   content: counter(s);
@@ -496,12 +514,12 @@ form.dash-card > .btn {
   border-radius: 50%;
   background: var(--emerald);
   color: var(--gold-soft);
-  font-size: 0.75rem;
+  font-size: 0.76rem;
   display: grid;
   place-items: center;
 }
 .steps-list code {
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   padding: 1px 6px;
   border-radius: 6px;
   background: var(--ivory-deep);
@@ -521,17 +539,25 @@ form.dash-card > .btn {
   .dash__side {
     position: fixed;
     z-index: 60;
-    width: 280px;
+    width: min(290px, 86vw);
     transform: translateX(-100%);
-    transition: transform 0.45s var(--ease-out);
+    transition: transform 0.38s var(--ease-out);
   }
   .dash__side.is-open {
     transform: none;
     box-shadow: 30px 0 60px rgba(0, 0, 0, 0.35);
   }
+  .dash__side-close {
+    display: grid;
+    place-items: center;
+  }
   .dash__burger {
     display: grid;
     place-items: center;
+  }
+  .dash-search {
+    max-width: 100%;
+    width: 100%;
   }
   .mini-orders a {
     grid-template-columns: 1fr auto;

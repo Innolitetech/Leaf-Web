@@ -373,7 +373,7 @@ const FlexCarousel = ({
         uReady: { value: 0 },
         uShift: { value: 0 },
         uDpr: { value: 1 },
-        uPlaceholder: { value: [0.5, 0.5, 0.5] }
+        uPlaceholder: { value: [0.043, 0.25, 0.208] }
       }
     });
     cardProgram.setBlendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -475,7 +475,7 @@ const FlexCarousel = ({
         loaded: false,
         failed: false,
         ready: 0,
-        color: [0.5, 0.5, 0.5],
+        color: [0.043, 0.25, 0.208],
         image: [1, 1],
         dispose: () => {}
       };
@@ -695,7 +695,8 @@ const FlexCarousel = ({
     const applyResize = () => {
       width = Math.max(1, container.clientWidth);
       height = Math.max(1, container.clientHeight);
-      renderer.dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(PIXEL_BUDGET / (width * height)));
+      const maxDpr = width < 768 ? 1.25 : 1.75;
+      renderer.dpr = Math.min(window.devicePixelRatio || 1, maxDpr, Math.sqrt(PIXEL_BUDGET / (width * height)));
       renderer.setSize(width, height);
       target.setSize(Math.max(2, Math.round(width * renderer.dpr)), Math.max(2, Math.round(height * renderer.dpr)));
       lensUniforms.tScene.value = target.texture;
@@ -740,8 +741,8 @@ const FlexCarousel = ({
       layout = m;
 
       if (!introState.running && !introState.done) {
-        const allSettled = slots.every(slot => slot.loaded || slot.failed);
-        if (allSettled || now - introState.readyAt > 3500) {
+        const settled = slots.filter(slot => slot.loaded || slot.failed).length;
+        if (settled >= Math.min(3, slots.length) || now - introState.readyAt > 350) {
           goal = snapPoint(m, goal);
           pos = goal;
           beginIntro(s, m);

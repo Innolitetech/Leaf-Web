@@ -3,9 +3,9 @@ import { brand } from '../data/site.js'
 import CtaRing from './CtaRing.jsx'
 
 const cols = [
-  { title: 'Explore', links: [['Home', '/'], ['Services', '/services'], ['Bridal & Groom', '/bridal'], ['Gallery', '/gallery']] },
+  { title: 'Salon', links: [['Home', '/'], ['Services', '/services'], ['Bridal & Groom', '/bridal'], ['Gallery', '/gallery']] },
   { title: 'Shop', links: [['All products', '/shop'], ['Your bag', '/cart'], ['Track an order', '/track'], ['My orders', '/account']] },
-  { title: 'More Leaf', links: [['About', '/about'], ['Muhurtham calendar', '/muhurtham'], ['Leaf Academy', '/academy'], ['Contact', '/contact']] },
+  { title: 'Leaf', links: [['About Leaf', '/about'], ['Muhurtham calendar', '/muhurtham'], ['Leaf Academy', '/academy'], ['Contact', '/contact']] },
 ]
 
 export default function Footer({ cta = true }) {
@@ -15,7 +15,7 @@ export default function Footer({ cta = true }) {
       <footer className="site-footer">
         <div className="container site-footer__top">
           <div className="site-footer__brand">
-            <img src="/leaf-logo.svg" alt="Leaf Professional Salon & Spa" width="220" height="138" loading="lazy" />
+            <img src="/leaf-logo.svg" alt="Leaf Professional Salon & Spa" width="200" height="125" loading="lazy" decoding="async" />
             <p>{brand.summary}</p>
             <a className="arrow-link arrow-link--light" href={brand.instagram} target="_blank" rel="noreferrer">
               Instagram {brand.instagramHandle} <span aria-hidden="true">↗</span>
@@ -33,10 +33,10 @@ export default function Footer({ cta = true }) {
               </ul>
             </nav>
           ))}
-          <div className="site-footer__col">
-            <h3>Contact</h3>
+          <div className="site-footer__col site-footer__col--contact">
+            <h3>Visit</h3>
             <p>{brand.location}</p>
-            <p className="muted">Phone and hours to be confirmed</p>
+            <p className="site-footer__note">Enquire on WhatsApp for appointments, directions and current hours.</p>
             <Link className="btn btn--gold btn--sm" to="/contact">Start an enquiry</Link>
           </div>
         </div>
@@ -44,9 +44,7 @@ export default function Footer({ cta = true }) {
         <div className="container site-footer__legal">
           <span>© {new Date().getFullYear()} {brand.name}</span>
           <span className="site-footer__staff">
-            <Link to="/login">Staff &amp; customer sign in</Link>
-            <span aria-hidden="true">·</span>
-            <span>Information subject to confirmation</span>
+            <Link to="/login">Account &amp; staff sign in</Link>
           </span>
         </div>
       </footer>

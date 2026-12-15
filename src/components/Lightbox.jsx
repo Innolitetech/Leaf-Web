@@ -32,17 +32,17 @@ export default function Lightbox({ items, index, onClose, onIndex }) {
   if (!item) return null
   return (
     <div className="lightbox" role="dialog" aria-modal="true" aria-label={item.title} ref={root} onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <button className="lightbox__close" onClick={onClose} aria-label="Close">×</button>
-      <button className="lightbox__nav lightbox__nav--prev" onClick={() => onIndex((index - 1 + items.length) % items.length)} aria-label="Previous image">←</button>
+      <button type="button" className="lightbox__close" onClick={onClose} aria-label="Close">×</button>
+      <button type="button" className="lightbox__nav lightbox__nav--prev" onClick={() => onIndex((index - 1 + items.length) % items.length)} aria-label="Previous image">←</button>
       <figure className="lightbox__figure" key={item.id}>
-        <img src={item.image.replace('w=1400', 'w=2000')} alt={item.title} />
+        <img src={item.image.replace(/w=\d+/, 'w=1600')} alt={item.title} decoding="async" />
         <figcaption>
           <span>{item.category}</span>
           <strong>{item.title}</strong>
           <small>{index + 1} / {items.length}</small>
         </figcaption>
       </figure>
-      <button className="lightbox__nav lightbox__nav--next" onClick={() => onIndex((index + 1) % items.length)} aria-label="Next image">→</button>
+      <button type="button" className="lightbox__nav lightbox__nav--next" onClick={() => onIndex((index + 1) % items.length)} aria-label="Next image">→</button>
     </div>
   )
 }

@@ -1,41 +1,45 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { gsap, ScrollTrigger, useGSAP } from '../motion/gsap.js'
+import { gsap, useGSAP } from '../motion/gsap.js'
 import { usePageMotion } from '../motion/reveal.jsx'
 import { prefersReducedMotion } from '../motion/SmoothScroll.jsx'
 import { onIntroDone } from '../motion/LogoLoader.jsx'
 import SpectralTiles from '../motion/SpectralTiles.jsx'
 import RibbonType from '../motion/RibbonType.jsx'
-import Glare from '../components/Glare.jsx'
-import BorderTrail from '../components/BorderTrail.jsx'
 import { ArrowLink, Eyebrow, ProductMedia, useSeo } from '../components/ui.jsx'
-import { heroMedia, img, occasions, pillars, services, testimonials, testimonialLabel } from '../data/site.js'
+import { heroMedia, img, occasions, pillars, services } from '../data/site.js'
 import { inr } from '../data/products.js'
-import { useCart, useMuhurtham, useProducts } from '../lib/store.jsx'
+import { useCart, useMuhurtham, useProducts, useToast } from '../lib/store.jsx'
 
 function Hero() {
   const root = useRef(null)
+  const poster =
+    typeof window !== 'undefined' && window.innerWidth < 768 ? heroMedia.posterMobile : heroMedia.poster
+
   useGSAP(
     () => {
       const reduced = prefersReducedMotion()
       const q = gsap.utils.selector(root)
       if (!reduced) {
-        gsap.set(q('.hero__line > span'), { yPercent: 115 })
-        gsap.set(q('.hero__fade'), { opacity: 0, y: 24 })
-        gsap.set(q('.hero__window'), { scale: 0.94, borderRadius: 40 })
+        gsap.set(q('.hero__line > span'), { yPercent: 112 })
+        gsap.set(q('.hero__fade'), { opacity: 0, y: 20 })
+        gsap.set(q('.hero__window'), { scale: 0.96, borderRadius: 34 })
         onIntroDone(() => {
           const tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
-          tl.to(q('.hero__window'), { scale: 1, borderRadius: 28, duration: 1.8, ease: 'expo.inOut' }, 0)
-            .to(q('.hero__line > span'), { yPercent: 0, duration: 1.4, stagger: 0.1 }, 0.55)
-            .to(q('.hero__fade'), { opacity: 1, y: 0, duration: 1.1, stagger: 0.08 }, 0.9)
+          tl.to(q('.hero__window'), { scale: 1, borderRadius: 24, duration: 1.4, ease: 'expo.inOut' }, 0)
+            .to(q('.hero__line > span'), { yPercent: 0, duration: 1.25, stagger: 0.09 }, 0.35)
+            .to(q('.hero__fade'), { opacity: 1, y: 0, duration: 0.95, stagger: 0.07 }, 0.65)
         })
 
-        // parallax window: the frame eases back as you leave, the film drifts slower than the copy
-        const st = { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true }
-        gsap.to(q('.hero__window'), { scale: 0.9, borderRadius: 56, yPercent: 6, ease: 'none', scrollTrigger: st })
-        gsap.to(q('.hero__media'), { yPercent: 16, scale: 1.08, ease: 'none', scrollTrigger: st })
-        gsap.to(q('.hero__content'), { yPercent: -28, opacity: 0, ease: 'none', scrollTrigger: { ...st, end: '70% top' } })
-        gsap.to(q('.hero__side'), { opacity: 0, ease: 'none', scrollTrigger: { ...st, end: '30% top' } })
+        const mm = gsap.matchMedia()
+        mm.add('(min-width: 768px)', () => {
+          const st = { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true }
+          gsap.to(q('.hero__window'), { scale: 0.93, borderRadius: 44, yPercent: 5, ease: 'none', scrollTrigger: st })
+          gsap.to(q('.hero__media'), { yPercent: 14, scale: 1.06, ease: 'none', scrollTrigger: st })
+          gsap.to(q('.hero__content'), { yPercent: -24, opacity: 0, ease: 'none', scrollTrigger: { ...st, end: '72% top' } })
+          gsap.to(q('.hero__side'), { opacity: 0, ease: 'none', scrollTrigger: { ...st, end: '30% top' } })
+        })
+        return () => mm.revert()
       }
     },
     { scope: root },
@@ -45,26 +49,25 @@ function Hero() {
     <section className="hero" ref={root} aria-labelledby="hero-title">
       <div className="hero__window">
         <div className="hero__media">
-          <SpectralTiles video={heroMedia.video} image={heroMedia.poster} tileSize={76} />
+          <SpectralTiles video={heroMedia.video} image={poster} tileSize={78} />
         </div>
         <div className="hero__scrim" aria-hidden="true" />
         <div className="hero__content">
-          <p className="hero__eyebrow hero__fade">Leaf Professional Salon &amp; Spa</p>
           <h1 id="hero-title" className="hero__title">
             <span className="hero__line"><span>Where beauty</span></span>
             <span className="hero__line"><span><em>meets nature.</em></span></span>
           </h1>
           <p className="hero__copy hero__fade">
-            Discover professional hair, skin, beauty and wellness services at Leaf — your destination for confidence, care and transformation.
+            Hair, skin, spa and bridal care in Madurai — unhurried craft in a quiet botanical sanctuary.
           </p>
           <div className="hero__ctas hero__fade">
-            <Link className="btn btn--gold btn--lg" to="/services">Explore Our Services</Link>
-            <Link className="btn btn--glass btn--lg" to="/shop">Shop Leaf care</Link>
+            <Link className="btn btn--gold btn--lg" to="/services">Explore services</Link>
+            <Link className="btn btn--glass btn--lg" to="/shop">Shop salon care</Link>
           </div>
         </div>
         <p className="hero__side hero__side--left" aria-hidden="true">Madurai, Tamil Nadu</p>
         <a className="hero__side hero__side--right hero__scroll" href="#about">
-          <span>Scroll to explore</span>
+          <span>Scroll</span>
           <i aria-hidden="true" />
         </a>
       </div>
@@ -80,17 +83,39 @@ function ServicesRail() {
       const mm = gsap.matchMedia()
       mm.add('(min-width: 900px)', () => {
         const track = root.current.querySelector('.rail__track')
-        const distance = () => track.scrollWidth - window.innerWidth + 64
+        const distance = () => Math.max(0, track.scrollWidth - window.innerWidth + 64)
         const tween = gsap.to(track, {
           x: () => -distance(),
           ease: 'none',
-          scrollTrigger: { trigger: root.current, start: 'top top', end: () => `+=${distance()}`, scrub: 0.6, pin: true, invalidateOnRefresh: true, anticipatePin: 1 },
+          scrollTrigger: {
+            trigger: root.current,
+            start: 'top top',
+            end: () => `+=${distance()}`,
+            scrub: 0.65,
+            pin: true,
+            invalidateOnRefresh: true,
+            anticipatePin: 1,
+          },
         })
         gsap.utils.toArray(track.querySelectorAll('.svc-card__img img')).forEach((im) => {
-          gsap.fromTo(im, { xPercent: -8 }, { xPercent: 8, ease: 'none', scrollTrigger: { trigger: im.closest('.svc-card'), containerAnimation: tween, start: 'left right', end: 'right left', scrub: true } })
+          gsap.fromTo(
+            im,
+            { xPercent: -7 },
+            {
+              xPercent: 7,
+              ease: 'none',
+              scrollTrigger: { trigger: im.closest('.svc-card'), containerAnimation: tween, start: 'left right', end: 'right left', scrub: true },
+            },
+          )
         })
         const bar = root.current.querySelector('.rail__progress i')
-        gsap.fromTo(bar, { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top top', end: () => `+=${distance()}`, scrub: true } })
+        if (bar) {
+          gsap.fromTo(
+            bar,
+            { scaleX: 0 },
+            { scaleX: 1, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top top', end: () => `+=${distance()}`, scrub: true } },
+          )
+        }
       })
       return () => mm.revert()
     },
@@ -102,10 +127,12 @@ function ServicesRail() {
         <div>
           <Eyebrow light>Signature services</Eyebrow>
           <h2 id="svc-title" className="display display--light" data-split>
-            The ritual of feeling <em>like yourself.</em>
+            The ritual of feeling like yourself.
           </h2>
         </div>
-        <p className="lede lede--light" data-reveal>Discover beauty and grooming experiences designed around your personal style.</p>
+        <p className="lede lede--light" data-reveal>
+          Thoughtful hair, skin, spa and occasion services tailored to your personal style.
+        </p>
       </div>
       <div className="rail__viewport">
         <ul className="rail__track">
@@ -113,15 +140,12 @@ function ServicesRail() {
             <li key={s.slug} className="svc-card" style={{ '--tint': s.tint }}>
               <Link to={`/services#${s.slug}`} className="svc-card__link">
                 <div className="svc-card__img">
-                  <Glare>
-                    <img src={s.image} alt="" loading="eager" decoding="async" />
-                  </Glare>
+                  <img src={s.image} alt={s.title} loading="lazy" decoding="async" />
                 </div>
                 <div className="svc-card__body">
-                  <span className="svc-card__num">{s.number}</span>
                   <h3>{s.title}</h3>
                   <p>{s.short}</p>
-                  <span className="svc-card__cta">Explore service <span aria-hidden="true">→</span></span>
+                  <span className="svc-card__cta">View details</span>
                 </div>
               </Link>
             </li>
@@ -129,9 +153,9 @@ function ServicesRail() {
         </ul>
       </div>
       <div className="container rail__foot">
-        <span>Hair · Skin · Spa · Makeovers</span>
+        <span className="rail__hint">Swipe or scroll to browse</span>
         <span className="rail__progress" aria-hidden="true"><i /></span>
-        <ArrowLink to="/contact" light>Enquire for pricing</ArrowLink>
+        <ArrowLink to="/services" light>View all services</ArrowLink>
       </div>
     </section>
   )
@@ -140,6 +164,7 @@ function ServicesRail() {
 function ShopPicks() {
   const products = useProducts()
   const { add } = useCart()
+  const toast = useToast()
   const picks = (products || []).slice(0, 4)
   return (
     <section className="section section--ivory shop-picks" aria-labelledby="shop-title">
@@ -148,29 +173,33 @@ function ShopPicks() {
           <div>
             <Eyebrow>The Leaf shop</Eyebrow>
             <h2 id="shop-title" className="display" data-split>
-              Salon care, <em>for the days between.</em>
+              Salon care for the days between.
             </h2>
           </div>
           <div data-reveal>
-            <p className="lede">Ten carefully chosen hair and skin essentials. Add them to your bag, send an order request — Leaf confirms it with you on WhatsApp.</p>
+            <p className="lede">
+              Hair and skin essentials selected by our stylists. Send an order request online and we confirm delivery with you on WhatsApp.
+            </p>
             <ArrowLink to="/shop">Shop all products</ArrowLink>
           </div>
         </div>
         <ul className="product-grid product-grid--4">
           {picks.map((p) => (
             <li key={p.id} className="product-card" data-reveal>
-              <BorderTrail size={80} duration={8} />
               <Link to={`/shop/${p.id}`} className="product-card__media">
-                <Glare>
-                  <ProductMedia product={p} />
-                </Glare>
+                <ProductMedia product={p} />
               </Link>
               <div className="product-card__body">
                 <span className="product-card__cat">{p.category}</span>
                 <h3><Link to={`/shop/${p.id}`}>{p.name}</Link></h3>
                 <div className="product-card__row">
                   <span className="price">{inr(p.price)}</span>
-                  <button className="btn btn--emerald btn--sm" onClick={() => add(p)} disabled={!p.stock}>
+                  <button
+                    type="button"
+                    className="btn btn--emerald btn--sm"
+                    onClick={() => (add(p), toast(`${p.name} added to your bag`))}
+                    disabled={!p.stock}
+                  >
                     {p.stock ? 'Add to bag' : 'Sold out'}
                   </button>
                 </div>
@@ -184,19 +213,23 @@ function ShopPicks() {
 }
 
 function NextDates() {
-  const dates = (useMuhurtham() || []).filter((d) => d.date >= new Date().toISOString().slice(0, 10)).slice(0, 3)
+  const today = new Date().toISOString().slice(0, 10)
+  const dates = (useMuhurtham() || []).filter((d) => d.date >= today).slice(0, 3)
   return (
     <section className="section section--sage dates-strip" aria-labelledby="dates-title">
       <div className="container dates-strip__inner">
         <div>
           <Eyebrow>Muhurtham calendar</Eyebrow>
           <h2 id="dates-title" className="display display--sm" data-split>
-            Auspicious dates, <em>approved by Leaf.</em>
+            Upcoming auspicious dates.
           </h2>
-          <ArrowLink to="/muhurtham">See the full calendar</ArrowLink>
+          <p className="lede dates-strip__lede">
+            Reference dates published by Leaf to help you plan bridal and groom preparation early.
+          </p>
+          <ArrowLink to="/muhurtham">Open the full calendar</ArrowLink>
         </div>
         <ul className="dates-strip__list">
-          {dates.length === 0 && <li className="date-chip date-chip--empty">Dates will be published by Leaf soon.</li>}
+          {dates.length === 0 && <li className="date-chip date-chip--empty">Upcoming dates will be published here soon.</li>}
           {dates.map((d) => {
             const dt = new Date(d.date + 'T00:00:00')
             return (
@@ -218,7 +251,7 @@ function NextDates() {
 export default function Home() {
   useSeo({
     title: '',
-    description: 'Leaf Professional Salon & Spa — premium hair, skin, beauty and wellness experiences in Madurai. Explore services, bridal & groom makeovers and the Leaf shop.',
+    description: 'Leaf Professional Salon & Spa — hair, skin, spa, bridal and groom services in Madurai, plus Leaf’s salon-care shop.',
     path: '/',
   })
   const page = usePageMotion()
@@ -231,29 +264,26 @@ export default function Home() {
         <div className="container experience__grid">
           <figure className="experience__media">
             <div className="frame" data-reveal="clip">
-              <img src={img.interiorMirrors} alt="A calm, light-filled salon interior" loading="lazy" />
+              <img src={img.interiorMirrors} alt="Light-filled styling mirrors inside the salon" loading="lazy" decoding="async" />
             </div>
-            <figcaption className="caption-badge" data-reveal>
-              <span>01</span> A calm space for your next chapter.
-            </figcaption>
           </figure>
           <div className="experience__copy">
-            <Eyebrow>The Leaf Experience</Eyebrow>
+            <Eyebrow>The Leaf experience</Eyebrow>
             <h2 id="exp-title" className="display" data-split>
-              Beauty, care <em>&amp; confidence.</em>
+              Beauty, care and quiet confidence.
             </h2>
             <p className="lede" data-reveal>
-              At Leaf Professional Salon &amp; Spa, beauty is more than a service. It is an experience built around care, comfort and professional attention. From everyday grooming to special occasion makeovers, Leaf brings together beauty and wellness in one welcoming space.
+              At Leaf Professional Salon &amp; Spa, every appointment is built around unhurried care, comfort and attentive technique. From everyday haircuts and restorative spa rituals to wedding makeovers, beauty and wellness meet under one roof.
             </p>
             <div className="experience__foot" data-reveal>
-              <ArrowLink to="/services">Discover Leaf</ArrowLink>
-              <p className="stamp">Hair · Skin · Spa<br />Beauty · Learning</p>
+              <ArrowLink to="/about">Read our story</ArrowLink>
+              <ArrowLink to="/services">Browse services</ArrowLink>
             </div>
           </div>
         </div>
       </section>
 
-      <RibbonType text="Hair ✦ Skin ✦ Spa ✦ Bridal ✦ Groom ✦ Muhurtham ✦ Leaf shop ✦" />
+      <RibbonType text="Hair   /   Skin   /   Spa   /   Bridal   /   Groom   /   Muhurtham   /   Salon Care   /" />
 
       <ServicesRail />
 
@@ -263,29 +293,25 @@ export default function Home() {
         <div className="container bridal-teaser__grid">
           <div className="bridal-teaser__media">
             <div className="frame frame--arch" data-reveal="clip">
-              <img src={img.bridal} alt="Bridal bouquet and gown details" loading="lazy" data-parallax="0.08" />
+              <img src={img.bridal} alt="Bridal preparation and occasion styling details" loading="lazy" decoding="async" data-parallax="0.08" />
             </div>
-            <span className="tag">Occasion edit</span>
           </div>
           <div>
-            <Eyebrow light>For your important days</Eyebrow>
+            <Eyebrow light>Bridal &amp; groom</Eyebrow>
             <h2 id="bridal-title" className="display display--light" data-split>
-              Your special day, <em>beautifully remembered.</em>
+              Prepared with calm for your most important days.
             </h2>
             <p className="lede lede--light" data-reveal>
-              From bridal and reception makeup to elegant groom grooming, Leaf offers beauty and styling services for life’s special occasions.
+              From traditional bridal and reception looks to refined groom grooming, our team plans every detail around your attire, lighting and schedule.
             </p>
-            <ol className="occasion-list" data-reveal>
-              {occasions.map((o, i) => (
-                <li key={o}>
-                  <span>{String(i + 1).padStart(2, '0')}</span>
-                  {o}
-                </li>
+            <ul className="occasion-list" data-reveal>
+              {occasions.map((o) => (
+                <li key={o}>{o}</li>
               ))}
-            </ol>
+            </ul>
             <div className="btn-row" data-reveal>
-              <Link className="btn btn--gold" to="/bridal">Explore Bridal Looks</Link>
-              <Link className="btn btn--ghost" to="/muhurtham">Muhurtham dates</Link>
+              <Link className="btn btn--gold" to="/bridal">Explore bridal &amp; groom</Link>
+              <Link className="btn btn--ghost" to="/muhurtham">View Muhurtham dates</Link>
             </div>
           </div>
         </div>
@@ -296,38 +322,24 @@ export default function Home() {
           <div className="difference__head">
             <Eyebrow>Why Leaf</Eyebrow>
             <h2 id="diff-title" className="display" data-split>
-              The Leaf <em>difference.</em>
+              The Leaf difference.
             </h2>
-            <p className="lede" data-reveal>Professional care, personal attention and a little more room to feel at ease.</p>
+            <p className="lede" data-reveal>
+              Considered technique, personal consultations and a calm studio built around your comfort.
+            </p>
           </div>
-          <ol className="pillars">
+          <ul className="pillars">
             {pillars.map((p) => (
-              <li key={p.number} className="pillar" data-reveal>
-                <span className="pillar__num">{p.number}</span>
+              <li key={p.title} className="pillar" data-reveal>
                 <h3>{p.title}</h3>
                 <p>{p.copy}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <NextDates />
-
-      <section className="section section--champagne quotes" aria-labelledby="quotes-title">
-        <div className="container">
-          <Eyebrow>Words of appreciation</Eyebrow>
-          <h2 id="quotes-title" className="visually-hidden">Testimonials</h2>
-          <ul className="quotes__list">
-            {testimonials.map((q, i) => (
-              <li key={i} data-reveal>
-                <blockquote>“{q}”</blockquote>
-                <small>{testimonialLabel}</small>
               </li>
             ))}
           </ul>
         </div>
       </section>
+
+      <NextDates />
     </div>
   )
 }

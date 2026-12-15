@@ -1,17 +1,15 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import Glare from '../components/Glare.jsx'
-import BorderTrail from '../components/BorderTrail.jsx'
 import { usePageMotion } from '../motion/reveal.jsx'
 import { ArrowLink, Eyebrow, ProductMedia, Spinner, useSeo } from '../components/ui.jsx'
 import { productCategories, inr } from '../data/products.js'
 import { useCart, useProducts, useToast } from '../lib/store.jsx'
 
 const steps = [
-  ['01', 'Add to your bag', 'Choose from Leaf’s ten salon-care essentials.'],
-  ['02', 'Send an order request', 'Share your delivery details — no online payment needed.'],
-  ['03', 'Confirmed on WhatsApp', 'The Leaf team confirms availability, delivery and payment with you.'],
-  ['04', 'Track it live', 'Follow your order from confirmed to packed, dispatched and delivered.'],
+  ['1', 'Add to your bag', 'Choose from Leaf’s curated hair and skin care essentials.'],
+  ['2', 'Send an order request', 'Share your delivery details — no online payment required.'],
+  ['3', 'Confirmed on WhatsApp', 'Our team confirms availability, delivery and payment personally.'],
+  ['4', 'Track it live', 'Follow every stage from confirmed to packed, dispatched and delivered.'],
 ]
 
 export function ProductCard({ p }) {
@@ -20,11 +18,8 @@ export function ProductCard({ p }) {
   const low = p.stock > 0 && p.stock <= 5
   return (
     <li className="product-card" data-reveal>
-      <BorderTrail size={90} duration={8} />
       <Link to={`/shop/${p.id}`} className="product-card__media" aria-label={p.name}>
-        <Glare>
-          <ProductMedia product={p} />
-        </Glare>
+        <ProductMedia product={p} />
         {low && <span className="badge">Only {p.stock} left</span>}
         {!p.stock && <span className="badge badge--muted">Sold out</span>}
       </Link>
@@ -34,7 +29,12 @@ export function ProductCard({ p }) {
         <p>{p.tagline}</p>
         <div className="product-card__row">
           <span className="price">{inr(p.price)}</span>
-          <button className="btn btn--emerald btn--sm" disabled={!p.stock} onClick={() => (add(p), toast(`${p.name} added to your bag`))}>
+          <button
+            type="button"
+            className="btn btn--emerald btn--sm"
+            disabled={!p.stock}
+            onClick={() => (add(p), toast(`${p.name} added to your bag`))}
+          >
             {p.stock ? 'Add to bag' : 'Sold out'}
           </button>
         </div>
@@ -44,7 +44,11 @@ export function ProductCard({ p }) {
 }
 
 export default function Shop() {
-  useSeo({ title: 'Shop', description: 'Shop Leaf’s salon-care essentials — hair spa, keratin care, hair oil, serums and skin care. Order online, confirmed on WhatsApp.', path: '/shop' })
+  useSeo({
+    title: 'Shop',
+    description: 'Shop Leaf’s salon-care essentials — hair spa, keratin care, hair oil, serums and skin care. Order online, confirmed on WhatsApp.',
+    path: '/shop',
+  })
   const products = useProducts()
   const [cat, setCat] = useState('All')
   const page = usePageMotion([cat, products?.length])
@@ -56,11 +60,13 @@ export default function Shop() {
         <div className="container split-head">
           <div>
             <Eyebrow>The Leaf shop</Eyebrow>
-            <h1 className="display display--xl" data-split>Salon care, <em>taken home.</em></h1>
+            <h1 className="display display--xl" data-split>Salon care, taken home.</h1>
           </div>
           <div data-reveal>
-            <p className="lede">Hair and skin essentials chosen by the Leaf team. Order online — every request is confirmed personally on WhatsApp.</p>
-            <ArrowLink to="/track">Track an order</ArrowLink>
+            <p className="lede">
+              Hair and skin essentials chosen by our stylists. Submit an order request online and we confirm everything with you on WhatsApp.
+            </p>
+            <ArrowLink to="/track">Track an existing order</ArrowLink>
           </div>
         </div>
       </section>
@@ -78,7 +84,16 @@ export default function Shop() {
           </ol>
           <div className="filters" role="tablist" aria-label="Filter products">
             {productCategories.map((c) => (
-              <button key={c} role="tab" aria-selected={cat === c} className={`filter ${cat === c ? 'is-active' : ''}`} onClick={() => setCat(c)}>{c}</button>
+              <button
+                key={c}
+                type="button"
+                role="tab"
+                aria-selected={cat === c}
+                className={`filter ${cat === c ? 'is-active' : ''}`}
+                onClick={() => setCat(c)}
+              >
+                {c}
+              </button>
             ))}
           </div>
           {!products ? (
@@ -88,7 +103,7 @@ export default function Shop() {
               {list.map((p) => <ProductCard key={p.id} p={p} />)}
             </ul>
           )}
-          <p className="note">Sample catalogue · Product names, sizes and prices are placeholders until Leaf confirms its retail range.</p>
+          <p className="note">Availability, delivery charges and payment are confirmed directly with you on WhatsApp.</p>
         </div>
       </section>
     </div>

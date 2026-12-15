@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom'
+import '../styles/dashboard.css'
 import { useAuth, useOrders, useToast } from '../lib/store.jsx'
 import { can, roleInfo } from '../data/roles.js'
 import { isDemo } from '../lib/backend.js'
 import { useSeo } from '../components/ui.jsx'
+import { useScrollLock } from '../motion/SmoothScroll.jsx'
 import Overview from './Overview.jsx'
 import Orders from './Orders.jsx'
 import Products from './Products.jsx'
@@ -56,17 +58,30 @@ export default function Dashboard() {
   const orders = useOrders('staff', user.uid)
   const [navOpen, setNavOpen] = useState(false)
   useNewOrderAlert(orders)
+  useScrollLock(navOpen)
+
+  useEffect(() => {
+    if (!navOpen) return
+    const onKey = (e) => e.key === 'Escape' && setNavOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [navOpen])
+
   const info = roleInfo[user.role]
   const items = ITEMS.filter((i) => i.show(user.role))
   const pending = (orders || []).filter((o) => (user.role === 'packer' ? ['confirmed', 'packing'].includes(o.status) : o.status === 'requested')).length
 
   return (
     <div className={`dash dash--${user.role}`}>
+      {navOpen && <div className="dash__backdrop" onClick={() => setNavOpen(false)} aria-hidden="true" />}
       <aside className={`dash__side ${navOpen ? 'is-open' : ''}`}>
-        <Link to="/" className="dash__brand">
-          <img src="/leaf-logo-badge.svg" alt="" width="40" height="40" />
-          <span>Leaf <small>{info.portal}</small></span>
-        </Link>
+        <div className="dash__side-head">
+          <Link to="/" className="dash__brand">
+            <img src="/leaf-logo-badge.svg" alt="" width="40" height="40" />
+            <span>Leaf <small>{info.portal}</small></span>
+          </Link>
+          <button type="button" className="dash__side-close" onClick={() => setNavOpen(false)} aria-label="Close navigation">×</button>
+        </div>
         <nav aria-label="Dashboard">
           <ul>
             {items.map((i) => (
@@ -86,14 +101,14 @@ export default function Dashboard() {
           <small>{user.email}</small>
           <div className="dash__me-actions">
             <Link to="/">View site</Link>
-            <button onClick={signOut}>Sign out</button>
+            <button type="button" onClick={signOut}>Sign out</button>
           </div>
-          {isDemo && <small className="dash__demo">Demo mode · data lives in this browser</small>}
+          {isDemo && <small className="dash__demo">Demo mode · local browser storage</small>}
         </div>
       </aside>
       <div className="dash__main">
         <header className="dash__top">
-          <button className="dash__burger" onClick={() => setNavOpen((o) => !o)} aria-label="Toggle navigation">☰</button>
+          <button type="button" className="dash__burger" onClick={() => setNavOpen((o) => !o)} aria-label="Toggle navigation" aria-expanded={navOpen}>☰</button>
           <span className="dash__crumb">{info.portal}</span>
           <span className="dash__live"><i /> Live</span>
         </header>

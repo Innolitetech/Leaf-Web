@@ -3,17 +3,18 @@ import { gsap, ScrollTrigger } from './gsap.js'
 import { prefersReducedMotion } from './SmoothScroll.jsx'
 
 /**
- * Ribbon Type — an original implementation inspired by the ReactBits Pro
- * "Ribbon Type" idea: typography travelling along an undulating fabric ribbon.
- * The wave amplitude and the text speed react to scroll velocity.
+ * Ribbon Type — typography travelling along an undulating botanical fabric
+ * ribbon whose wave amplitude and speed respond to scroll velocity.
+ * Optimised with leaner SVG sampling, IntersectionObserver + document.hidden
+ * gating, and zero per-frame CSS drop-shadow filters.
  */
 export default function RibbonType({
-  text = 'Hair ✦ Skin ✦ Spa ✦ Bridal ✦ Groom ✦ Academy ✦',
-  speed = 70,
-  amplitude = 46,
-  wavelength = 900,
-  tilt = -4,
-  variant = 'emerald', // 'emerald' | 'gold' | 'ivory'
+  text = 'Hair   /   Skin   /   Spa   /   Bridal   /   Groom   /   Academy   /',
+  speed = 64,
+  amplitude = 40,
+  wavelength = 960,
+  tilt = -3,
+  variant = 'emerald',
   className = '',
 }) {
   const uid = useId().replace(/:/g, '')
@@ -28,7 +29,7 @@ export default function RibbonType({
   useEffect(() => {
     const W = 1800
     const H = 300
-    const step = 24
+    const step = 44
     const k = (Math.PI * 2) / wavelength
     let phase = 0
     let offset = 0
@@ -38,8 +39,8 @@ export default function RibbonType({
 
     const pathAt = (dy, ph, amp) => {
       let d = ''
-      for (let x = -200; x <= W + 200; x += step) {
-        const y = H / 2 + dy + Math.sin(x * k + ph) * amp + Math.sin(x * k * 0.47 + ph * 0.6) * amp * 0.25
+      for (let x = -200; x <= W + 240; x += step) {
+        const y = H / 2 + dy + Math.sin(x * k + ph) * amp + Math.sin(x * k * 0.47 + ph * 0.6) * amp * 0.24
         d += `${x === -200 ? 'M' : 'L'}${x} ${y.toFixed(1)}`
       }
       return d
@@ -61,11 +62,11 @@ export default function RibbonType({
 
     let alive = true
     const render = (dt = 0.016) => {
-      if (!alive || !band.current || !tp.current) return
-      boost *= 0.95
-      phase += dt * (0.9 + boost * 2.5)
-      offset = (offset + dt * speed * (1 + boost * 4)) % len
-      const amp = amplitude * (1 + boost * 0.8)
+      if (!alive || document.hidden || !band.current || !tp.current) return
+      boost *= 0.94
+      phase += dt * (0.85 + boost * 2.2)
+      offset = (offset + dt * speed * (1 + boost * 3.5)) % len
+      const amp = amplitude * (1 + boost * 0.65)
       const mid = pathAt(0, phase, amp)
       band.current.setAttribute('d', mid)
       guide.current.setAttribute('d', pathAt(10, phase, amp))
@@ -91,8 +92,13 @@ export default function RibbonType({
 
   const repeated = Array.from({ length: 8 }, () => text).join('  ')
   return (
-    <div ref={root} className={`ribbon-type ribbon-type--${variant} ${className}`} style={{ '--ribbon-tilt': `${tilt}deg` }} aria-label={text.replace(/✦/g, ',')} role="img">
-      <svg viewBox="0 0 1800 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <div
+      ref={root}
+      className={`ribbon-type ribbon-type--${variant} ${className}`}
+      style={{ '--ribbon-tilt': `${tilt}deg` }}
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 1800 300" preserveAspectRatio="xMidYMid slice">
         <defs>
           <linearGradient id={`rt-sheen-${uid}`} x1="0" y1="0" x2="1" y2="0">
             <stop offset="0" stopColor="var(--rt-band)" />

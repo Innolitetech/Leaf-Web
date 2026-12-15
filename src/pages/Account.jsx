@@ -34,12 +34,12 @@ export default function Account() {
           <div className="account__head">
             <div>
               <Eyebrow>Customer account</Eyebrow>
-              <h1 className="display">Hello, <em>{(user.name || 'there').split(' ')[0]}.</em></h1>
+              <h1 className="display">Hello, {(user.name || 'there').split(' ')[0]}.</h1>
               <p className="muted">{user.email}{user.phone ? ` · ${user.phone}` : ''}</p>
             </div>
             <div className="btn-row">
               <Link className="btn btn--emerald" to="/shop">Shop</Link>
-              <button className="btn btn--outline" onClick={signOut}>Sign out</button>
+              <button type="button" className="btn btn--outline" onClick={signOut}>Sign out</button>
             </div>
           </div>
 
@@ -48,14 +48,14 @@ export default function Account() {
             <div className="page-loading"><Spinner /></div>
           ) : !orders.length ? (
             <div className="empty">
-              <p className="lede">No orders yet. When you send an order request it appears here and updates live as Leaf confirms, packs and dispatches it.</p>
+              <p className="lede">No orders yet. Once you send an order request, it appears here with live status updates.</p>
               <Link className="btn btn--emerald" to="/shop">Browse the shop</Link>
             </div>
           ) : (
             <ul className="order-list">
               {orders.map((o) => (
                 <li key={o.id} className={`order-row ${openId === o.id ? 'is-open' : ''}`}>
-                  <button className="order-row__head" onClick={() => setOpenId(openId === o.id ? null : o.id)} aria-expanded={openId === o.id}>
+                  <button type="button" className="order-row__head" onClick={() => setOpenId(openId === o.id ? null : o.id)} aria-expanded={openId === o.id}>
                     <strong>{o.code}</strong>
                     <span>{fmtDate(o.createdAt)}</span>
                     <span>{o.count} item{o.count > 1 ? 's' : ''}</span>
@@ -70,7 +70,11 @@ export default function Account() {
                         {o.items.map((i) => <li key={i.id}><span>{i.name} <small>× {i.qty}</small></span><strong>{inr(i.price * i.qty)}</strong></li>)}
                       </ul>
                       <p className="muted">Deliver to: {o.customer.address}, {o.customer.city} {o.customer.pincode}</p>
-                      {o.status === 'requested' && <button className="btn btn--outline btn--sm" onClick={() => cancel(o)}>Cancel order</button>}
+                      {o.status === 'requested' && (
+                        <button type="button" className="btn btn--outline btn--sm" onClick={() => cancel(o)}>
+                          Cancel order
+                        </button>
+                      )}
                     </div>
                   )}
                 </li>
