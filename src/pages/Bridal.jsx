@@ -5,7 +5,7 @@ import { usePageMotion } from '../motion/reveal.jsx'
 import { isCoarsePointer, prefersReducedMotion } from '../motion/SmoothScroll.jsx'
 import RibbonType from '../motion/RibbonType.jsx'
 import { Eyebrow, useSeo } from '../components/ui.jsx'
-import { img, occasions } from '../data/site.js'
+import { img, occasions, packages } from '../data/site.js'
 
 const occasionImages = [img.bridal, img.brushes, img.colour, img.facial, img.manicure, img.barber]
 
@@ -97,6 +97,42 @@ export default function Bridal() {
         </div>
       </section>
 
+      <section id="packages" className="section section--ivory-deep" aria-labelledby="pkg-title">
+        <div className="container">
+          <div className="split-head">
+            <div>
+              <Eyebrow>Packages</Eyebrow>
+              <h2 id="pkg-title" className="display" data-split>
+                Bridal, groom &amp; occasion packages.
+              </h2>
+            </div>
+            <p className="lede" data-reveal>
+              Every package can be adjusted to your ceremony schedule. Pricing is shared after a short consultation where it isn’t listed.
+            </p>
+          </div>
+          <ul className="pkg-grid">
+            {packages.map((p) => (
+              <li key={p.slug} className="pkg" data-reveal>
+                <span className="pkg__for">{p.for}</span>
+                <h3>{p.name}</h3>
+                <ul className="pkg__list">
+                  {p.includes.map((x) => <li key={x}>{x}</li>)}
+                </ul>
+                <dl className="svc-meta pkg__meta">
+                  <div><dt>Price</dt><dd>{p.price || 'On consultation'}</dd></div>
+                  <div><dt>Duration</dt><dd>{p.duration || 'Planned with you'}</dd></div>
+                  <div><dt>Trial / consultation</dt><dd>{p.consultation}</dd></div>
+                  <div><dt>Note</dt><dd>{p.notes}</dd></div>
+                </dl>
+                <Link className="btn btn--emerald" to={`/contact?service=${encodeURIComponent(p.name)}`}>
+                  Enquire about this package
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       <section className="section section--ivory" aria-labelledby="occ-title">
         <div className="container">
           <Eyebrow>Occasion services</Eyebrow>
@@ -107,7 +143,7 @@ export default function Bridal() {
         </div>
       </section>
 
-      <RibbonType text="Bridal   /   Reception   /   Engagement   /   Baby Shower   /   Saree Draping   /   Groom   /" variant="gold" tilt={2.5} />
+      <RibbonType text="Bridal   /   Reception   /   Engagement   /   Baby Shower   /   Saree Pre-Pleating   /   Groom   /" variant="gold" tilt={2.5} />
 
       <section className="section section--forest" aria-labelledby="groom-title">
         <div className="container two-up">

@@ -178,7 +178,7 @@
   }
 }
 
-/* ═══ Home · Services rail (pinned horizontal on desktop) ═ */
+/* ═══ Home · Services rail (horizontal; wheel browses only while hovered) ═ */
 .rail {
   padding-top: clamp(72px, 9vw, 130px);
   padding-bottom: 56px;
@@ -224,7 +224,18 @@
   margin-bottom: 44px;
 }
 .rail__viewport {
-  overflow: visible;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding-block: 8px;
+  outline: none;
+}
+.rail__viewport::-webkit-scrollbar {
+  display: none;
+}
+.rail__viewport:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--gold);
 }
 .rail__track {
   display: flex;
@@ -260,10 +271,8 @@
   border-radius: var(--radius) var(--radius) 0 0;
 }
 .svc-card__img img {
-  width: 114%;
-  max-width: none;
+  width: 100%;
   height: 100%;
-  margin-left: -7%;
   object-fit: cover;
   transition: transform 0.7s var(--ease-out);
 }
@@ -1628,6 +1637,26 @@
 .login__form .btn {
   margin-top: 20px;
 }
+.login__form .btn.login__google {
+  margin: 4px 0 0;
+  gap: 12px;
+  background: var(--surface);
+}
+.login__divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 20px 0 6px;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+.login__divider::before,
+.login__divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line-light);
+}
 .login__form .link-btn {
   display: block;
   margin: 14px auto 0;
@@ -1717,4 +1746,187 @@
   min-height: 74svh;
   display: grid;
   align-items: center;
+}
+
+/* ═══ Service menu details ════════════════════════════════ */
+.svc-row__cat {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bronze);
+}
+.svc-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 24px;
+  margin: 22px 0 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line-light);
+}
+.svc-meta dt {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-meta);
+}
+.svc-meta dd {
+  margin: 4px 0 0;
+  color: var(--forest);
+}
+@media (max-width: 520px) {
+  .svc-meta {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ═══ Bridal packages ═════════════════════════════════════ */
+.pkg-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-top: 44px;
+}
+.pkg {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(24px, 3vw, 34px);
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line-light);
+  box-shadow: var(--shadow-surface);
+}
+.pkg__for {
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--ivory-deep);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--green);
+}
+.pkg h3 {
+  font-family: var(--serif);
+  font-size: 1.9rem;
+  font-weight: 500;
+  color: var(--forest);
+}
+.pkg__list {
+  display: grid;
+  gap: 6px;
+  color: var(--ink-soft);
+}
+.pkg__list li {
+  padding-left: 18px;
+  position: relative;
+}
+.pkg__list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.pkg__meta {
+  grid-template-columns: 1fr;
+  margin: 8px 0 12px;
+}
+.pkg .btn {
+  margin-top: auto;
+  align-self: flex-start;
+}
+@media (max-width: 960px) {
+  .pkg-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ═══ Muhurtham — peak / booked states ════════════════════ */
+.cal__head button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.cal__day.is-peak {
+  background: var(--bronze);
+}
+.cal__day.is-booked {
+  background: var(--parchment);
+  color: var(--ink-meta);
+  text-decoration: line-through;
+}
+.cal__day.is-booked .cal__dot {
+  background: var(--ink-meta);
+}
+.cal__legend {
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.cal__legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.cal__legend-dot--peak {
+  background: var(--bronze);
+}
+.cal__legend-dot--booked {
+  background: var(--parchment);
+  box-shadow: inset 0 0 0 2px var(--ink-meta);
+}
+.cal__note {
+  margin-top: 12px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--ink-meta);
+}
+.cal-tag {
+  display: inline-block;
+  margin: 2px 0;
+  font-style: normal;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+.cal-tag--peak {
+  color: var(--bronze);
+}
+.cal-tag--booked {
+  color: #9a3b2e;
+}
+
+/* ═══ Academy — enquiry contacts ══════════════════════════ */
+.academy-contact {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-dark);
+  color: var(--mist);
+  scroll-margin-top: 140px;
+}
+.academy-contact ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.academy-contact li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 16px;
+}
+.academy-contact a {
+  color: var(--ivory);
+  font-family: var(--serif);
+  font-size: 1.4rem;
+}
+.academy-contact a.academy-contact__wa {
+  font-family: var(--sans);
+  font-size: 0.86rem;
+  color: var(--gold-soft);
 }

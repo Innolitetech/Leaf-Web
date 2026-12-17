@@ -81,7 +81,7 @@ Staff are recognised by the phone number on their Leaf profile.
 ## Going live on Firebase
 
 1. **Create the project** (Blaze plan, which Cloud Functions require). Enable Authentication
-   → Email/Password and Firestore (region `asia-south1`). Add a Web app.
+   → Email/Password and Google and Firestore (region `asia-south1`). Add a Web app.
 2. **Web config.** Copy `.env.example` to `.env` and fill in the `VITE_FIREBASE_*` values,
    `SITE_URL` and `VITE_WHATSAPP_NUMBER`.
 3. **Project link.** Copy `.firebaserc.example` to `.firebaserc` and set the project id.
@@ -103,7 +103,11 @@ Staff are recognised by the phone number on their Leaf profile.
 6. **Webhook.** In Meta → WhatsApp → Configuration, set the callback URL to
    `https://asia-south1-<project-id>.cloudfunctions.net/whatsappWebhook`, set the verify
    token from step 4, and subscribe to `messages`.
-7. **First Owner and catalogue.** Sign up on the live site with the owner's email, then run:
+7. **First Owner and catalogue.** Easiest: put the owner's email in `OWNER_EMAILS` in
+   `functions/.env` before deploying, then sign in on the site with **Continue with Google**.
+   The `onUserCreated` function promotes that account to Owner (verified emails only), then
+   seed the catalogue from Dashboard → Products. Or, without that, sign up on the live site
+   with the owner's email, then run:
    ```bash
    cd functions
    gcloud auth application-default login

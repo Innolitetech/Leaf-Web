@@ -49,7 +49,11 @@ export const brand = {
   instagram: 'https://www.instagram.com/leafparlour_/',
   instagramHandle: '@leafparlour_',
   summary: 'Hair, skin, spa, bridal artistry and everyday grooming brought together in one calm Madurai salon.',
-  phone: null,
+  phone: '+91 95244 63393',
+  phones: [
+    { display: '+91 95244 63393', tel: '+919524463393', wa: '919524463393' },
+    { display: '+91 96596 47773', tel: '+919659647773', wa: '919659647773' },
+  ],
   hours: null,
   address: null,
 }
@@ -91,16 +95,71 @@ export const nav = [
   { label: 'Contact', to: '/contact' },
 ]
 
+/**
+ * Service menu. `price` and `duration` are left null until Leaf confirms them;
+ * the site shows "Price on enquiry" / "Confirmed at booking" while they are null.
+ * Fill in e.g. price: '₹1,200' or '₹1,200 – ₹2,500', duration: '45 mins'.
+ */
 export const services = [
-  { slug: 'hair-styling', title: 'Hair Styling & Haircuts', short: 'Signature cuts, finish work and styling shaped around you.', detail: 'Haircuts, layers, feather and butterfly cuts, styling and blow-drying tailored to your texture and daily routine.', image: img.blowdry, tint: '#234E42' },
-  { slug: 'hair-treatments', title: 'Hair Treatments', short: 'Care rituals for smoother, healthier-looking hair.', detail: 'Hair spa, dandruff treatments, smoothing, bonding, keratin and microkeratin rituals.', image: img.hairWash, tint: '#0B4035' },
-  { slug: 'hair-colour', title: 'Hair Colour', short: 'Considered colour with depth, tone and a polished finish.', detail: 'Personalised colour consultations, dimensional tones and root-to-tip colour care available by enquiry.', image: img.colour, tint: '#69583A' },
-  { slug: 'skin-facial', title: 'Skin & Facial Care', short: 'Gentle, professional care that leaves skin refreshed.', detail: 'Facials, targeted face care, threading and waxing services performed in a quiet private setting.', image: img.facial, tint: '#4F6358' },
-  { slug: 'bridal-makeup', title: 'Bridal Makeup', short: 'Elegant looks for ceremonies, receptions and celebrations.', detail: 'Bridal, reception, engagement and baby shower makeup, paired with saree draping and pre-pleating.', image: img.bridal, tint: '#69583A' },
-  { slug: 'groom-makeovers', title: 'Groom Makeovers', short: 'Refined grooming and styling for your important days.', detail: 'Groom makeovers, beard sculpting, hair styling and skin prep designed to feel polished and natural.', image: img.barber, tint: '#0B4035' },
-  { slug: 'spa-wellness', title: 'Spa & Wellness', short: 'Quiet moments of care to soften the pace of the day.', detail: 'Relaxing massage services, manicure, pedicure and restorative salon rituals.', image: img.stoneMassage, tint: '#234E42' },
-  { slug: 'beauty-grooming', title: 'Beauty & Grooming', short: 'Everyday essentials, thoughtfully done under one roof.', detail: 'A welcoming selection of unisex beauty and grooming services delivered with consistent care.', image: img.manicure, tint: '#4F6358' },
+  { slug: 'hair-styling', category: 'Hair', title: 'Hair Styling & Blow-Dry', short: 'Wash, blow-dry styling and a setting finish.', detail: 'Wash, blow-dry styling, and setting finish.', price: null, duration: null, who: 'Unisex / All clients', notes: 'Length & thickness may affect time/cost.', image: img.blowdry, tint: '#234E42' },
+  { slug: 'keratin-treatment', category: 'Hair', title: 'Keratin Treatment', short: 'Smoothing and frizz-control hair treatment.', detail: 'Smoothing and frizz-control hair treatment.', price: null, duration: null, who: 'Hair clients (after check)', notes: 'Hair condition & length assessed first.', image: img.hairWash, tint: '#0B4035' },
+  { slug: 'serum-facial', category: 'Skin / Beauty', title: 'Serum-Infused Facial', short: 'Deep cleanse, targeted serum infusion and glow finish.', detail: 'Deep cleanse, targeted serum infusion, and glow finish.', price: null, duration: null, who: 'Unisex / All clients', notes: 'Tailored to skin type.', image: img.facial, tint: '#4F6358' },
+  { slug: 'waxing-skin-care', category: 'Skin / Beauty', title: 'Waxing & Skin Care', short: 'Hair removal and soothing post-care.', detail: 'Hair removal and soothing post-care.', price: null, duration: null, who: 'Unisex / All clients', notes: 'Patch/skin check if sensitive.', image: img.manicure, tint: '#69583A' },
+  { slug: 'event-makeup', category: 'Makeup', title: 'Event / Party Makeup', short: 'Occasion makeup application and styling.', detail: 'Occasion makeup application and styling.', price: null, duration: null, who: 'Clients / Guests', notes: 'Add-ons available: lashes, hair, draping.', image: img.brushes, tint: '#69583A' },
+  { slug: 'spa-body-care', category: 'Body / Spa', title: 'Spa / Body Care', short: 'Relaxing body or spa treatment.', detail: 'Relaxing body or spa treatment.', price: null, duration: null, who: 'Unisex / All clients', notes: 'Ask us for the current spa menu.', image: img.stoneMassage, tint: '#234E42' },
+  { slug: 'grooming', category: 'Grooming', title: 'Grooming Service', short: 'Precision grooming and finish.', detail: 'Precision grooming and finish.', price: null, duration: null, who: 'Men / Unisex', notes: 'Ask us for the full list of grooming services.', image: img.barber, tint: '#0B4035' },
+  { slug: 'saree-pre-pleating', category: 'Other', title: 'Pre-Pleated Saree Service', short: 'Saree pleating, pinning and traditional draping.', detail: 'Saree pleating, pinning, and traditional draping.', price: null, duration: null, who: 'Clients / Bridal party', notes: 'Advance booking recommended.', image: img.bridal, tint: '#4F6358' },
 ]
+
+/** Bridal, groom & occasion packages. Fill price/duration once confirmed. */
+export const packages = [
+  {
+    slug: 'bridal',
+    name: 'Bridal Package',
+    for: 'Bride',
+    includes: ['HD bridal makeup', 'Hair styling', 'Traditional draping'],
+    price: null,
+    duration: null,
+    consultation: 'Consultation & trial available on request.',
+    notes: 'Book dates early for peak season.',
+  },
+  {
+    slug: 'groom',
+    name: 'Groom Package',
+    for: 'Groom',
+    includes: ['Groom makeup / grooming', 'Event styling'],
+    price: null,
+    duration: null,
+    consultation: 'Consultation available on request.',
+    notes: 'Customisable per event schedule.',
+  },
+  {
+    slug: 'party-pre-pleating',
+    name: 'Party & Pre-Pleating',
+    for: 'Family / Saree',
+    includes: ['Occasion makeup', 'Styling', 'Pre-pleated saree services'],
+    price: null,
+    duration: null,
+    consultation: 'Consultation if needed.',
+    notes: 'Group slots available on request.',
+  },
+]
+
+/** Muhurtham calendar settings. Dates themselves are published from the Owner/Admin portal. */
+export const muhurthamCalendar = {
+  year: 2027,
+  confirmedBy: 'Leaf Professional Salon & Spa team / management',
+  source: 'Client-approved Tamil Muhurtham calendar list',
+  disclaimer: 'Dates are for reference. Please verify exact Panchangam/Muhurtham timings with your family priest or astrologer before finalising.',
+}
+
+/** Leaf Academy — Coming Soon copy. Set launch to e.g. 'June 2027' once confirmed. */
+export const academy = {
+  heading: 'Leaf Academy — Coming Soon',
+  teaser: 'Exciting beauty and grooming training updates coming soon from Leaf Professional Salon & Spa.',
+  button: 'Stay Tuned',
+  launch: null,
+}
 
 export const transformationFilters = ['All', 'Haircuts', 'Hair Treatments', 'Hair Colour', 'Styling']
 export const transformations = [
@@ -171,6 +230,6 @@ export const contactFaqs = [
   },
   {
     q: 'When will Leaf Academy admissions open?',
-    a: 'Leaf Academy is preparing tracks in Hair Styling, Professional Makeup and Beautician Training. Use the general enquiry tab and we will notify you as soon as dates and details are announced.',
+    a: 'Leaf Academy is coming soon with beauty and grooming training. Call or WhatsApp +91 95244 63393 or +91 96596 47773, or use the general enquiry tab, and we will let you know as soon as details are announced.',
   },
 ]

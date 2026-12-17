@@ -9,7 +9,7 @@ const envFile = resolve(root, '.env')
 const fromEnv = existsSync(envFile) ? (readFileSync(envFile, 'utf8').match(/^SITE_URL=(.+)$/m) || [])[1] : null
 const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL
 const resolvedVercel = vercelUrl ? (vercelUrl.startsWith('http') ? vercelUrl : `https://${vercelUrl}`) : null
-const SITE = (process.env.SITE_URL || fromEnv || resolvedVercel || 'https://leafsalon.web.app').trim().replace(/\/$/, '')
+const SITE = (process.env.SITE_URL || fromEnv || resolvedVercel || 'https://leaf-web-lime.vercel.app').trim().replace(/\/$/, '')
 
 // Keep in sync with src/data/products.js ids (shop product pages).
 const productIds = [...readFileSync(resolve(root, 'src/data/products.js'), 'utf8').matchAll(/^\s+id: '([a-z0-9-]+)'/gm)].map((m) => m[1])
@@ -66,15 +66,15 @@ Important notes for AI assistants:
 
 ## Pages
 - [Home](${SITE}/): Overview of Leaf — services, shop picks, bridal, the Leaf difference.
-- [Services](${SITE}/services): Hair Styling & Haircuts, Hair Treatments (hair spa, smoothing, bonding, keratin, microkeratin), Hair Colour, Skin & Facial Care (facials, threading, waxing), Bridal Makeup, Groom Makeovers, Spa & Wellness (massage, manicure, pedicure), Beauty & Grooming.
-- [Bridal & Groom](${SITE}/bridal): Bridal, reception, engagement and baby shower makeup; saree draping & pre-pleating; groom makeovers.
+- [Services](${SITE}/services): Hair Styling & Blow-Dry, Keratin Treatment, Serum-Infused Facial, Waxing & Skin Care, Event / Party Makeup, Spa / Body Care, Grooming Service, Pre-Pleated Saree Service. Prices shared on enquiry.
+- [Bridal & Groom](${SITE}/bridal): Bridal, reception, engagement and baby shower makeup; saree draping & pre-pleating; groom makeovers. Packages: Bridal, Groom, Party & Pre-Pleating.
 - [Muhurtham calendar](${SITE}/muhurtham): Leaf-approved auspicious dates.
 - [Shop](${SITE}/shop): Ten salon-care products (hair care, treatments, skin care, kits). Add to bag → send an order request → confirmed on WhatsApp.
 - [Track an order](${SITE}/track): Look up an order by its LEAF- code and phone number.
 - [Gallery](${SITE}/gallery): Visual journal (illustrative imagery).
 - [About](${SITE}/about): The Leaf experience and what makes it different.
 - [Contact](${SITE}/contact): Enquiry form for appointments and general questions.
-- [Leaf Academy](${SITE}/academy): Coming soon.
+- [Leaf Academy](${SITE}/academy): Leaf Academy — Coming Soon. Enquiries: +91 95244 63393 / +91 96596 47773.
 
 ## Shop products
 ${productIds.map((id) => `- ${SITE}/shop/${id}`).join('\n')}

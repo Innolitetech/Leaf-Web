@@ -14,7 +14,7 @@ const carouselItems = services.map((s) => ({
 export default function Services() {
   useSeo({
     title: 'Services',
-    description: 'Haircuts, styling, hair treatments, colour, skin & facial care, bridal makeup, groom makeovers, spa & wellness at Leaf, Madurai.',
+    description: 'Hair styling & blow-dry, keratin, serum-infused facials, waxing, event makeup, spa & body care, grooming and pre-pleated saree service at Leaf, Madurai.',
     path: '/services',
   })
   const { hash } = useLocation()
@@ -70,7 +70,7 @@ export default function Services() {
               </h2>
             </div>
             <p className="lede" data-reveal>
-              Every service begins with a consultation. Pricing is shared on enquiry so treatments and styling are fitted to your hair and skin.
+              Every service begins with a consultation. Where a price isn’t listed, it’s shared on enquiry so treatments and styling are fitted to your hair and skin.
             </p>
           </div>
           <ul className="svc-index">
@@ -82,7 +82,10 @@ export default function Services() {
                   aria-expanded={open === i}
                   onClick={() => setOpen(open === i ? null : i)}
                 >
-                  <span className="svc-row__title">{s.title}</span>
+                  <span className="svc-row__title">
+                    <small className="svc-row__cat">{s.category}</small>
+                    {s.title}
+                  </span>
                   <span className="svc-row__short">{s.short}</span>
                   <span className="svc-row__plus" aria-hidden="true" />
                 </button>
@@ -93,12 +96,18 @@ export default function Services() {
                     </div>
                     <div>
                       <p className="svc-row__detail">{s.detail}</p>
+                      <dl className="svc-meta">
+                        <div><dt>Price</dt><dd>{s.price || 'Price on enquiry'}</dd></div>
+                        <div><dt>Duration</dt><dd>{s.duration || 'Confirmed at booking'}</dd></div>
+                        <div><dt>Who can receive it</dt><dd>{s.who}</dd></div>
+                        <div><dt>Good to know</dt><dd>{s.notes}</dd></div>
+                      </dl>
                       <div className="btn-row">
                         <Link className="btn btn--emerald" to={`/contact?service=${encodeURIComponent(s.title)}`}>
                           Enquire about this service
                         </Link>
-                        {(s.slug === 'bridal-makeup' || s.slug === 'groom-makeovers') && (
-                          <ArrowLink to="/bridal">View Bridal &amp; Groom</ArrowLink>
+                        {['event-makeup', 'grooming', 'saree-pre-pleating'].includes(s.slug) && (
+                          <ArrowLink to="/bridal#packages">View Bridal &amp; Groom packages</ArrowLink>
                         )}
                       </div>
                     </div>

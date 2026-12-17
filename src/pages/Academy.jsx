@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom'
 import { usePageMotion } from '../motion/reveal.jsx'
 import { Eyebrow, useSeo } from '../components/ui.jsx'
-import { academyCourses, img } from '../data/site.js'
+import { academy, academyCourses, brand, img } from '../data/site.js'
 
 /** Leaf Academy — Coming Soon editorial preview (no Matrix ASCII shader or neon chrome). */
 export default function Academy() {
   useSeo({
     title: 'Leaf Academy — Coming soon',
-    description: 'Leaf Academy, the beauty learning space from Leaf Professional Salon & Spa in Madurai, is coming soon.',
+    description: 'Leaf Academy — Coming Soon. Exciting beauty and grooming training updates coming soon from Leaf Professional Salon & Spa, Madurai.',
     path: '/academy',
   })
   const page = usePageMotion()
@@ -16,16 +16,27 @@ export default function Academy() {
       <section className="page-hero page-hero--forest academy-hero">
         <div className="container page-hero__grid">
           <div>
-            <Eyebrow light>Leaf Academy · Coming soon</Eyebrow>
+            <Eyebrow light>{academy.launch ? `Launching ${academy.launch}` : 'Training · Coming soon'}</Eyebrow>
             <h1 className="display display--xl display--light" data-split>
-              Learn the craft of modern beauty.
+              {academy.heading}
             </h1>
             <p className="lede lede--light" data-reveal>
-              Leaf is preparing a dedicated training studio in Madurai for aspiring stylists and makeup artists. Curriculum, batch dates and admissions will be announced once finalised.
+              {academy.teaser}
             </p>
             <div className="btn-row" data-reveal>
-              <Link className="btn btn--gold" to="/contact?topic=academy">Register interest</Link>
+              <a className="btn btn--gold" href="#academy-contact">{academy.button}</a>
               <Link className="btn btn--ghost" to="/services">Explore salon services</Link>
+            </div>
+            <div id="academy-contact" className="academy-contact" data-reveal>
+              <p>For early interest, call or WhatsApp:</p>
+              <ul>
+                {brand.phones.map((ph) => (
+                  <li key={ph.tel}>
+                    <a href={`tel:${ph.tel}`}>{ph.display}</a>
+                    <a className="academy-contact__wa" href={`https://wa.me/${ph.wa}?text=${encodeURIComponent('Hi Leaf, I would like updates about Leaf Academy.')}`} target="_blank" rel="noreferrer">WhatsApp ↗</a>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
           <div className="academy-hero__media" data-reveal="clip">
@@ -46,7 +57,7 @@ export default function Academy() {
               </h2>
             </div>
             <p className="lede" data-reveal>
-              Practical, studio-led training rooted in consultation, hygiene and real salon technique. Leave your details on the Contact page to hear first when batches open.
+              Practical, studio-led training rooted in consultation, hygiene and real salon technique. Call or WhatsApp us to hear first when batches open.
             </p>
           </div>
           <ul className="academy-tracks">

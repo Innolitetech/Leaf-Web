@@ -12,6 +12,7 @@ export function AuthProvider({ children }) {
     loading: user === undefined,
     signIn: backend.signIn,
     signUp: backend.signUp,
+    signInWithGoogle: backend.signInWithGoogle,
     signOut: backend.signOut,
     resetPassword: backend.resetPassword,
     updateProfile: backend.updateProfile,

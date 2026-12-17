@@ -79,45 +79,40 @@ function ServicesRail() {
   const root = useRef(null)
   useGSAP(
     () => {
-      if (prefersReducedMotion()) return
-      const mm = gsap.matchMedia()
-      mm.add('(min-width: 900px)', () => {
-        const track = root.current.querySelector('.rail__track')
-        const distance = () => Math.max(0, track.scrollWidth - window.innerWidth + 64)
-        const tween = gsap.to(track, {
-          x: () => -distance(),
-          ease: 'none',
-          scrollTrigger: {
-            trigger: root.current,
-            start: 'top top',
-            end: () => `+=${distance()}`,
-            scrub: 0.65,
-            pin: true,
-            invalidateOnRefresh: true,
-            anticipatePin: 1,
-          },
-        })
-        gsap.utils.toArray(track.querySelectorAll('.svc-card__img img')).forEach((im) => {
-          gsap.fromTo(
-            im,
-            { xPercent: -7 },
-            {
-              xPercent: 7,
-              ease: 'none',
-              scrollTrigger: { trigger: im.closest('.svc-card'), containerAnimation: tween, start: 'left right', end: 'right left', scrub: true },
-            },
-          )
-        })
-        const bar = root.current.querySelector('.rail__progress i')
-        if (bar) {
-          gsap.fromTo(
-            bar,
-            { scaleX: 0 },
-            { scaleX: 1, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top top', end: () => `+=${distance()}`, scrub: true } },
-          )
-        }
-      })
-      return () => mm.revert()
+      const vp = root.current.querySelector('.rail__viewport')
+      const bar = root.current.querySelector('.rail__progress i')
+      if (!vp) return
+      const reduced = prefersReducedMotion()
+      const max = () => Math.max(0, vp.scrollWidth - vp.clientWidth)
+      let target = vp.scrollLeft
+
+      const sync = () => {
+        if (bar) gsap.set(bar, { scaleX: max() ? vp.scrollLeft / max() : 0 })
+      }
+      // Only while the pointer is over the cards: turn vertical wheel into
+      // horizontal browsing. At either end, let the page scroll on as normal.
+      const onWheel = (e) => {
+        if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
+        const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? vp.clientWidth : 1
+        const dy = e.deltaY * unit
+        const m = max()
+        if (!gsap.isTweening(vp)) target = vp.scrollLeft
+        if ((dy > 0 && target >= m - 1) || (dy < 0 && target <= 1)) return
+        e.preventDefault()
+        e.stopPropagation()
+        target = Math.min(m, Math.max(0, target + dy))
+        if (reduced) vp.scrollLeft = target
+        else gsap.to(vp, { scrollLeft: target, duration: 0.55, ease: 'power3.out', overwrite: true })
+      }
+      vp.addEventListener('wheel', onWheel, { passive: false })
+      vp.addEventListener('scroll', sync, { passive: true })
+      window.addEventListener('resize', sync)
+      sync()
+      return () => {
+        vp.removeEventListener('wheel', onWheel)
+        vp.removeEventListener('scroll', sync)
+        window.removeEventListener('resize', sync)
+      }
     },
     { scope: root },
   )
@@ -134,7 +129,7 @@ function ServicesRail() {
           Thoughtful hair, skin, spa and occasion services tailored to your personal style.
         </p>
       </div>
-      <div className="rail__viewport">
+      <div className="rail__viewport" tabIndex={0} aria-label="Signature services — scroll or use arrow keys to browse">
         <ul className="rail__track">
           {services.map((s) => (
             <li key={s.slug} className="svc-card" style={{ '--tint': s.tint }}>
@@ -153,7 +148,7 @@ function ServicesRail() {
         </ul>
       </div>
       <div className="container rail__foot">
-        <span className="rail__hint">Swipe or scroll to browse</span>
+        <span className="rail__hint">Hover &amp; scroll, or swipe, to browse</span>
         <span className="rail__progress" aria-hidden="true"><i /></span>
         <ArrowLink to="/services" light>View all services</ArrowLink>
       </div>

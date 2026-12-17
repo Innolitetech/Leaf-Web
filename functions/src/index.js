@@ -5,6 +5,7 @@
 //  setOrderStatus   callable — role-checked status change + stock + customer update
 //  trackOrder       callable — public order lookup by code + phone
 //  setUserRole      callable — Owner/Admin assign staff roles (custom claim + users doc)
+//  onUserCreated    promotes OWNER_EMAILS (verified emails only) to Owner on first sign-up
 //  whatsappWebhook  HTTPS   — Meta webhook: staff reply CONFIRM/CANCEL, anyone STATUS
 // ─────────────────────────────────────────────────────────────
 import { initializeApp } from 'firebase-admin/app'
@@ -30,7 +31,9 @@ const OWNER_WHATSAPP = defineString('OWNER_WHATSAPP', { default: '' })
 const ORDER_TEMPLATE = defineString('WHATSAPP_ORDER_TEMPLATE', { default: '' })
 const STATUS_TEMPLATE = defineString('WHATSAPP_STATUS_TEMPLATE', { default: '' })
 const TEMPLATE_LANG = defineString('WHATSAPP_TEMPLATE_LANG', { default: 'en' })
-const SITE_URL = defineString('SITE_URL', { default: 'https://leafsalon.web.app' })
+const SITE_URL = defineString('SITE_URL', { default: 'https://leaf-web-lime.vercel.app' })
+// Comma-separated emails that become Owner automatically when they first sign up (verified email required).
+const OWNER_EMAILS = defineString('OWNER_EMAILS', { default: '' })
 
 const waConfig = () => ({
   token: WHATSAPP_TOKEN.value(),
@@ -219,6 +222,21 @@ export const setUserRole = onCall(async (req) => {
   await getAuth().setCustomUserClaims(target.uid, { ...(target.customClaims || {}), role })
   await db.doc(`users/${target.uid}`).set({ role, email, roleUpdatedAt: FieldValue.serverTimestamp(), roleUpdatedBy: req.auth.uid }, { merge: true })
   return { ok: true }
+})
+
+// New profile → promote the configured owner email(s).
+// The email must be verified (always true for Google sign-in), so nobody can claim
+// the role by signing up with an owner's address and a password.
+export const onUserCreated = onDocumentCreated('users/{uid}', async (event) => {
+  const owners = OWNER_EMAILS.value().split(',').map((e) => e.trim().toLowerCase()).filter(Boolean)
+  if (!owners.length) return
+  const uid = event.params.uid
+  const user = await getAuth().getUser(uid).catch(() => null)
+  if (!user?.email || !user.emailVerified || !owners.includes(user.email.toLowerCase())) return
+  if (user.customClaims?.role === 'owner') return
+  await getAuth().setCustomUserClaims(uid, { ...(user.customClaims || {}), role: 'owner' })
+  await db.doc(`users/${uid}`).set({ role: 'owner', roleUpdatedAt: FieldValue.serverTimestamp(), roleUpdatedBy: 'OWNER_EMAILS' }, { merge: true })
+  logger.info(`Promoted ${user.email} to owner`)
 })
 
 // ─────────────────────────────────────────────────────────────

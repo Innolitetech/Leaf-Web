@@ -7,6 +7,7 @@
 import {
   onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
   signOut as fbSignOut, sendPasswordResetEmail, updateProfile as fbUpdateProfile,
+  GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
 } from 'firebase/auth'
 import {
   collection, doc, onSnapshot, query, where, orderBy, setDoc, updateDoc, deleteDoc,
@@ -38,8 +39,46 @@ const friendly = (e) => {
     'auth/weak-password': 'Use at least 6 characters for your password.',
     'auth/too-many-requests': 'Too many attempts. Please wait a minute and try again.',
     'auth/invalid-email': 'Please enter a valid email address.',
+    'auth/account-exists-with-different-credential': 'This email already has a Leaf account. Sign in with your password instead.',
+    'auth/unauthorized-domain': 'Google sign-in isn’t enabled for this website address yet.',
+    'auth/operation-not-allowed': 'This sign-in method isn’t enabled yet.',
+    'auth/network-request-failed': 'Network error. Check your connection and try again.',
   }
   return new Error(map[e.code] || e.message)
+}
+
+const isGoogleUser = (u) => u.providerData.some((p) => p.providerId === 'google.com')
+
+// First Google sign-in has no users/{uid} doc yet: create the customer profile once.
+// (Rules only allow role 'user' here; OWNER_EMAILS promotion happens server-side.)
+const ensuring = new Map()
+function ensureProfile(u) {
+  if (!ensuring.has(u.uid)) {
+    const ref = doc(db, 'users', u.uid)
+    ensuring.set(u.uid, getDoc(ref).then((snap) => {
+      if (snap.exists()) return
+      return setDoc(ref, { name: (u.displayName || '').slice(0, 100), phone: '', email: u.email || '', role: 'user', createdAt: serverTimestamp() })
+    }).catch((e) => {
+      ensuring.delete(u.uid)
+      throw e
+    }))
+  }
+  return ensuring.get(u.uid)
+}
+
+async function profileOf(u) {
+  const [snap, token] = await Promise.all([
+    getDoc(doc(db, 'users', u.uid)).catch(() => null),
+    u.getIdTokenResult().catch(() => null),
+  ])
+  const d = snap?.data() || {}
+  return { uid: u.uid, email: u.email, name: d.name || u.displayName || '', phone: d.phone || '', role: d.role || token?.claims?.role || 'user' }
+}
+
+const googleProvider = () => {
+  const p = new GoogleAuthProvider()
+  p.setCustomParameters({ prompt: 'select_account' })
+  return p
 }
 
 export const firebaseBackend = {
@@ -48,11 +87,14 @@ export const firebaseBackend = {
 
   // ── auth ── role comes from users/{uid} (mirrors the custom claim set by setUserRole)
   onAuthChange(cb) {
+    // Completes a Google sign-in that fell back to a full-page redirect.
+    getRedirectResult(auth).catch((e) => console.warn(friendly(e).message))
     let unsubDoc = () => {}
     const unsubAuth = onAuthStateChanged(auth, (u) => {
       unsubDoc()
       if (!u) return cb(null)
       unsubDoc = onSnapshot(doc(db, 'users', u.uid), async (snap) => {
+        if (!snap.exists() && isGoogleUser(u)) ensureProfile(u).catch((e) => console.warn(e))
         const d = snap.data() || {}
         const token = await u.getIdTokenResult()
         if (d.role && token.claims.role !== d.role) await u.getIdToken(true) // pick up new claim
@@ -67,20 +109,24 @@ export const firebaseBackend = {
   },
   async signIn(email, password) {
     try {
-      await signInWithEmailAndPassword(auth, email.trim(), password)
-      const [snap, token] = await Promise.all([
-        getDoc(doc(db, 'users', auth.currentUser.uid)).catch(() => null),
-        auth.currentUser.getIdTokenResult().catch(() => null),
-      ])
-      const d = snap?.data() || {}
-      return {
-        uid: auth.currentUser.uid,
-        email: auth.currentUser.email,
-        name: d.name || auth.currentUser.displayName || '',
-        phone: d.phone || '',
-        role: d.role || token?.claims?.role || 'user',
-      }
+      const { user } = await signInWithEmailAndPassword(auth, email.trim(), password)
+      return await profileOf(user)
     } catch (e) {
+      throw friendly(e)
+    }
+  },
+  /** Resolves to the signed-in user, or null if the person closed the Google window. */
+  async signInWithGoogle() {
+    try {
+      const { user } = await signInWithPopup(auth, googleProvider())
+      await ensureProfile(user)
+      return await profileOf(user)
+    } catch (e) {
+      if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return null
+      if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
+        await signInWithRedirect(auth, googleProvider())
+        return new Promise(() => {}) // the page is navigating away
+      }
       throw friendly(e)
     }
   },

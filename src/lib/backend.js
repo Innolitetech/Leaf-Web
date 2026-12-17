@@ -30,6 +30,7 @@ const firebaseProxy = {
   onAuthChange: lazySub('onAuthChange'),
   signIn: lazyAsync('signIn'),
   signUp: lazyAsync('signUp'),
+  signInWithGoogle: lazyAsync('signInWithGoogle'),
   signOut: lazyAsync('signOut'),
   resetPassword: lazyAsync('resetPassword'),
   updateProfile: lazyAsync('updateProfile'),

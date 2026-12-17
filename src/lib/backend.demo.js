@@ -34,15 +34,15 @@ const write = (k, v) => {
 // Sample Muhurtham dates for the demo only — Leaf supplies the real list.
 function sampleDates() {
   const out = []
-  const now = new Date()
-  const picks = [[0, 6], [0, 13], [0, 21], [1, 3], [1, 11], [1, 19], [1, 26], [2, 5], [2, 16]]
+  // Placeholder 2027 dates — NOT a verified Panchangam list.
+  const picks = [[1, 6], [1, 13], [1, 21], [2, 3], [2, 11], [2, 19], [2, 26], [3, 5], [3, 16]]
   picks.forEach(([m, d], i) => {
-    const dt = new Date(now.getFullYear(), now.getMonth() + m, d)
     out.push({
       id: `sample-${i}`,
-      date: dt.toISOString().slice(0, 10),
+      date: `2027-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
       label: i % 2 === 0 ? 'Valarpirai Muhurtham' : 'Shubha Muhurtham',
       note: 'Morning auspicious window',
+      status: i === 2 ? 'peak' : i === 4 ? 'booked' : '',
       published: true,
     })
   })
