@@ -49,6 +49,9 @@ export const brand = {
   instagram: 'https://www.instagram.com/leafparlour_/',
   instagramHandle: '@leafparlour_',
   summary: 'Hair, skin, spa, bridal artistry and everyday grooming brought together in one calm Madurai salon.',
+  tagline: 'Unisex | Natural | Trusted',
+  since: 2016,
+  email: 'leafprofessional2016@gmail.com',
   phone: '+91 95244 63393',
   phones: [
     { display: '+91 95244 63393', tel: '+919524463393', wa: '919524463393' },
@@ -89,6 +92,7 @@ export const nav = [
     match: ['/about', '/academy'],
     children: [
       { label: 'About Leaf', to: '/about' },
+      { label: 'Our Founder', to: '/about#founder' },
       { label: 'Leaf Academy', to: '/academy' },
     ],
   },
@@ -159,6 +163,30 @@ export const academy = {
   teaser: 'Exciting beauty and grooming training updates coming soon from Leaf Professional Salon & Spa.',
   button: 'Stay Tuned',
   launch: null,
+}
+
+/** Main service areas featured on the homepage. */
+export const featuredServices = [
+  'Hair Care & Styling',
+  'Skin & Beauty Treatments',
+  'Bridal & Event Makeup',
+  'Relaxing Body & Spa Therapies',
+  'Grooming',
+]
+
+/** Founder content for the About page. */
+export const founder = {
+  name: 'Abirami',
+  role: 'Founder, Leaf Professional Salon and Spa',
+  photo: '/founder-abirami.jpg',
+  intro: "Hi, I'm Abirami, the Founder of Leaf Professional Salon and Spa.",
+  story: [
+    'With a passion for beauty, wellness and self-care, I started Leaf in 2016 with a simple dream — to help every individual feel confident, look beautiful and embrace their natural beauty.',
+    'At Leaf, we believe beauty is not just about appearance, but about well-being. Our goal is to provide personalised care with safe, high-quality products, expert techniques and a warm, family-like experience.',
+    'Your trust is our strength, and your happiness is our inspiration.',
+  ],
+  values: ['Natural Care', 'Safe & Trusted', 'Personalised Attention', 'Wellness First'],
+  closing: ["Thank you for being a part of our journey.", "Together, let's explore the hidden beauty..."],
 }
 
 export const transformationFilters = ['All', 'Haircuts', 'Hair Treatments', 'Hair Colour', 'Styling']

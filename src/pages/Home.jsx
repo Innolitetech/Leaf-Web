@@ -7,7 +7,7 @@ import { onIntroDone } from '../motion/LogoLoader.jsx'
 import SpectralTiles from '../motion/SpectralTiles.jsx'
 import RibbonType from '../motion/RibbonType.jsx'
 import { ArrowLink, Eyebrow, ProductMedia, useSeo } from '../components/ui.jsx'
-import { heroMedia, img, occasions, pillars, services } from '../data/site.js'
+import { featuredServices, heroMedia, img, occasions, pillars, services } from '../data/site.js'
 import { inr } from '../data/products.js'
 import { useCart, useMuhurtham, useProducts, useToast } from '../lib/store.jsx'
 
@@ -54,15 +54,18 @@ function Hero() {
         <div className="hero__scrim" aria-hidden="true" />
         <div className="hero__content">
           <h1 id="hero-title" className="hero__title">
-            <span className="hero__line"><span>Where beauty</span></span>
-            <span className="hero__line"><span><em>meets nature.</em></span></span>
+            <span className="visually-hidden">Leaf Professional Salon &amp; Spa — </span>
+            <span className="hero__line"><span>Crafting confidence,</span></span>
+            <span className="hero__line"><span><em>care &amp; natural beauty.</em></span></span>
           </h1>
           <p className="hero__copy hero__fade">
-            Hair, skin, spa and bridal care in Madurai — unhurried craft in a quiet botanical sanctuary.
+            <strong>Leaf Professional Salon &amp; Spa · Since 2016</strong>
+            <br />
+            Unisex | Natural | Trusted — Personalized salon, skin, makeup, and spa care with safe, high-quality products and a warm, family-like experience.
           </p>
           <div className="hero__ctas hero__fade">
-            <Link className="btn btn--gold btn--lg" to="/services">Explore services</Link>
-            <Link className="btn btn--glass btn--lg" to="/shop">Shop salon care</Link>
+            <Link className="btn btn--gold btn--lg" to="/contact">Book Appointment</Link>
+            <Link className="btn btn--glass btn--lg" to="/services">Explore Services</Link>
           </div>
         </div>
         <p className="hero__side hero__side--left" aria-hidden="true">Madurai, Tamil Nadu</p>
@@ -128,6 +131,13 @@ function ServicesRail() {
         <p className="lede lede--light" data-reveal>
           Thoughtful hair, skin, spa and occasion services tailored to your personal style.
         </p>
+      </div>
+      <div className="container">
+        <ul className="occasion-list featured-services" data-reveal aria-label="Main services">
+          {featuredServices.map((f) => (
+            <li key={f}>{f}</li>
+          ))}
+        </ul>
       </div>
       <div className="rail__viewport" tabIndex={0} aria-label="Signature services — scroll or use arrow keys to browse">
         <ul className="rail__track">
@@ -278,7 +288,7 @@ export default function Home() {
         </div>
       </section>
 
-      <RibbonType text="Hair   /   Skin   /   Spa   /   Bridal   /   Groom   /   Muhurtham   /   Salon Care   /" />
+      <RibbonType text="Hair Care   /   Skin & Beauty   /   Bridal & Event Makeup   /   Body & Spa   /   Grooming   /" />
 
       <ServicesRail />
 

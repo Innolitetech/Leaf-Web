@@ -69,6 +69,12 @@ export default function Contact() {
                 <dd>{number ? 'Direct via WhatsApp using the form' : 'Shared directly on WhatsApp once confirmed — use the form to prepare your message'}</dd>
               </div>
               <div>
+                <dt>Email</dt>
+                <dd>
+                  <a className="link-btn" href={`mailto:${brand.email}`}>{brand.email}</a>
+                </dd>
+              </div>
+              <div>
                 <dt>Instagram</dt>
                 <dd>
                   <a className="link-btn" href={brand.instagram} target="_blank" rel="noreferrer">{brand.instagramHandle} ↗</a>

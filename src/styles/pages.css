@@ -1930,3 +1930,48 @@
   font-size: 0.86rem;
   color: var(--gold-soft);
 }
+
+/* ═══ Founder (About) ═════════════════════════════════════ */
+.founder__photo img {
+  object-position: center 18%;
+}
+.founder__tagline {
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  margin: 12px 0 20px;
+}
+.founder__para {
+  margin-top: 14px;
+  line-height: 1.7;
+}
+.founder__closing {
+  margin: 28px 0 0;
+  padding-left: 20px;
+  border-left: 2px solid var(--gold, #b8955a);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.3rem;
+  line-height: 1.5;
+}
+.founder__closing footer {
+  margin-top: 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-style: normal;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.founder__closing footer small {
+  font-weight: 400;
+  opacity: 0.7;
+}
+@media (max-width: 860px) {
+  .founder__photo {
+    aspect-ratio: 4 / 5;
+    max-width: 440px;
+  }
+}
+.featured-services {
+  margin-top: 8px;
+}

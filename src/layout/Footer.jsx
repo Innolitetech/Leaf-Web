@@ -36,6 +36,7 @@ export default function Footer({ cta = true }) {
           <div className="site-footer__col site-footer__col--contact">
             <h3>Visit</h3>
             <p>{brand.location}</p>
+            <p><a href={`mailto:${brand.email}`}>{brand.email}</a></p>
             <p className="site-footer__note">Enquire on WhatsApp for appointments, directions and current hours.</p>
             <Link className="btn btn--gold btn--sm" to="/contact">Start an enquiry</Link>
           </div>

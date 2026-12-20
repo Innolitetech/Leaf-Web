@@ -2,22 +2,7 @@ import { Link } from 'react-router-dom'
 import RibbonType from '../motion/RibbonType.jsx'
 import { usePageMotion } from '../motion/reveal.jsx'
 import { ArrowLink, Eyebrow, useSeo } from '../components/ui.jsx'
-import { brand, img } from '../data/site.js'
-
-const values = [
-  {
-    title: 'Calm by design',
-    copy: 'A quiet studio rhythm where appointments are unhurried and consultations come before scissors, colour or makeup.',
-  },
-  {
-    title: 'Craft for Madurai’s climate',
-    copy: 'Treatments, hair care and long-wear bridal finishes selected to stay fresh, light and comfortable through South Indian heat and long celebrations.',
-  },
-  {
-    title: 'Continuity beyond the chair',
-    copy: 'Salon services pair naturally with practical home-care rituals and a future learning space through Leaf Academy.',
-  },
-]
+import { brand, founder, img } from '../data/site.js'
 
 export default function About() {
   useSeo({
@@ -54,24 +39,52 @@ export default function About() {
         </div>
       </section>
 
+      <section id="founder" className="section section--ivory founder" aria-labelledby="founder-title">
+        <div className="container two-up founder__grid">
+          <figure className="two-up__media founder__photo" data-reveal="clip">
+            <img src={founder.photo} alt={`${founder.name}, founder of Leaf Professional Salon and Spa`} loading="lazy" decoding="async" />
+          </figure>
+          <div>
+            <Eyebrow>Our founder · Since {brand.since}</Eyebrow>
+            <h2 id="founder-title" className="display" data-split>
+              Meet {founder.name}.
+            </h2>
+            <p className="founder__tagline" data-reveal>Leaf® Professional Salon and Spa — {brand.tagline}</p>
+            <p className="lede" data-reveal>{founder.intro}</p>
+            {founder.story.map((para) => (
+              <p key={para.slice(0, 24)} className="founder__para" data-reveal>{para}</p>
+            ))}
+            <blockquote className="founder__closing" data-reveal>
+              {founder.closing.map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+              <footer>
+                — {founder.name}
+                <br />
+                <small>{founder.role} · Since {brand.since}</small>
+              </footer>
+            </blockquote>
+          </div>
+        </div>
+      </section>
+
       <RibbonType text="Grounded   /   Artful   /   Attentive   /   Where beauty meets nature   /" variant="ivory" tilt={-2} />
 
       <section className="section section--ivory" aria-labelledby="about-guide-title">
         <div className="container difference__grid">
           <div className="difference__head">
-            <Eyebrow>Our approach</Eyebrow>
+            <Eyebrow>Our core values</Eyebrow>
             <h2 id="about-guide-title" className="display" data-split>
-              Built around how you want to feel.
+              What Leaf stands for.
             </h2>
             <p className="lede" data-reveal>
-              Whether you are visiting for a routine haircut or preparing for a wedding morning, the experience stays personal and unhurried.
+              Beauty is not just about appearance, but about well-being — so every visit is guided by four simple values.
             </p>
           </div>
           <ul className="pillars pillars--stack">
-            {values.map((v) => (
-              <li key={v.title} className="pillar" data-reveal>
-                <h3>{v.title}</h3>
-                <p>{v.copy}</p>
+            {founder.values.map((v, i) => (
+              <li key={v} className="pillar" data-reveal>
+                <h3>{i + 1}. {v}</h3>
               </li>
             ))}
           </ul>
